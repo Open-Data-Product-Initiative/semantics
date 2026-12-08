@@ -60,6 +60,25 @@ An omitted numeric value means not assessed or unavailable, not zero. Omitted `s
 
 An assessment refers to the artifact version and scope at the assessment time. Record the time with `assessedAt`, identify the scope in the method, summary, or report, and identify the assessed version using an immutable artifact reference, the inline document's `version`, or `artifactVersion`. If these details are absent, consumers cannot establish the exact version, scope, or time. If the artifact or scope changes, an earlier assessment MUST NOT be assumed to apply. ODPS does not prescribe weights, a formula, or comparability between different methods. A summary does not imply human review or approval; assessment and summary generation may be automated.
 
+### Candidate matching methods
+
+Implementations may let a user select a matching method. The `assessment.method` field identifies the method and its version using a URI-reference; it is not a fixed enumeration of these examples. A detailed report can record the selected method, input scope, normalization, model and version where applicable, per-candidate scores, vocabulary provenance, and review decisions. These examples are informative and do not require a particular provider, language model, vocabulary, SDK command, threshold, or automatic approval.
+
+Different methods measure different things:
+
+| Method | Calculation or evidence | Interpretation and limits |
+|---|---|---|
+| Exact label match | Compare labels after a documented normalization; the normalized labels are equal or unequal. | A lexical match identifies candidates, not equivalent meanings. Several concepts can share a label. |
+| [Normalized Levenshtein similarity](https://xlinux.nist.gov/dads/HTML/Levenshtein.html) | For normalized strings `a` and `b`, `1 - d(a,b) / max(length(a), length(b))`, where `d` is the minimum number of single-character insertions, deletions and substitutions. Define the result as `1` if both strings are empty. Multiply by 100 if presenting a 0–100 scale. | Measures spelling similarity on the normalized strings, not semantic equivalence. An ontology-matching example uses this normalization of edit distance. |
+| Embedding cosine similarity | For nonzero text embedding vectors `u` and `v`, `(u · v) / (||u|| ||v||)`. Record the embedding model, version, input text and preprocessing. | Estimates similarity in the model's vector space. The result is typically between -1 and 1; it is not itself a probability of a correct mapping. Similar or related concepts need not be interchangeable. |
+| Vocabulary mapping relation | Inspect explicit relations such as SKOS `exactMatch` or `closeMatch` between concepts. | A declared relation is semantic evidence with the scope and provenance of its source. An identical label is not a `skos:exactMatch` assertion; SKOS mapping properties relate concepts, not an unnamed JSON field directly to a concept. |
+
+The formulas do not define `mappingConfidence` by themselves. If a method combines evidence or converts a similarity into an assessment score, document the calculation and any thresholds, including treatment of missing definitions, ambiguous candidates and unassessed fields. A configured language model may assist an assessment, but its output or self-reported confidence is not automatically calibrated. Establish accuracy or probability claims using an independently reviewed reference set and an explicit evaluation or calibration method. Do not treat metrics from different models, versions, methods or scopes as directly comparable without evidence.
+
+For a sample payload, a field-level candidate can have a lexical similarity score while its semantic confidence is unavailable. Keep that score and its method in the detailed report; omit `mappingConfidence` from the ODPS assessment unless a method has actually assessed the field-to-concept mappings. An assessment-level confidence value summarizes the defined scope using its stated method; it is distinct from scores for individual candidates. A generated suggestion is not an accepted mapping merely because it has a score. Report which decisions were reviewed or accepted when that information is available.
+
+References: [ontology matching workshop proceedings](https://moex.inria.fr/files/reports/ISWC2019-OM-ws.pdf) for normalized Levenshtein similarity; [Sentence Transformers semantic textual similarity documentation](https://sbert.net/docs/sentence_transformer/usage/semantic_textual_similarity.html) for embedding-based similarity; and [W3C SKOS Reference, mapping properties](https://www.w3.org/TR/skos-reference/#mapping) for declared concept relationships.
+
 ```yaml
 product:
   semantics:
