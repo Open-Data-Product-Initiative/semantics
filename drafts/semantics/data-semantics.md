@@ -37,11 +37,12 @@ A product or payload description MAY instead be a standalone `$ref` to an extern
 
 ## Payload semantics assessment
 
-A named payload profile MAY use a wrapper containing an `artifact` and an optional `assessment`. The required `artifact` is either an inline semantic document or a standalone `$ref` to a semantic document or complete inline document profile. The wrapper is a payload profile, so access bindings target its name as usual. An externally referenced complete payload profile MAY itself contain the wrapper. A reference object, including `artifact` and `report` references, MUST contain only `$ref`. Existing unwrapped payload profiles remain valid.
+A named payload profile MAY use a wrapper containing an `artifact` and optional `report` and `assessment` fields. The required `artifact` is either an inline semantic document or a standalone `$ref` to a semantic document or complete inline document profile. The wrapper is a payload profile, so access bindings target its name as usual. An externally referenced complete payload profile MAY itself contain the wrapper. A reference object, including `artifact` and `report` references, MUST contain only `$ref`. Existing unwrapped payload profiles remain valid.
 
 | Element | Type | Description |
 |---|---|---|
 | **artifact** | semantic document or reference object | REQUIRED in the wrapper. The semantic artifact being assessed; separate from the assessment. |
+| **report** (payload profile) | reference object | OPTIONAL standalone `$ref` to the detailed assessment and process report for this artifact. |
 | **artifactVersion** | string | OPTIONAL version of a referenced artifact. Use the inline document's `version` for an inline artifact; if both are supplied, they MUST identify the same version. Minimum 1 character. |
 | **assessment** | object | OPTIONAL compact assessment of this artifact and a defined payload scope at a particular time. All assessment attributes below are OPTIONAL. |
 | **overallScore** | integer | Method-defined summary score, 0–100 inclusive. |
@@ -54,11 +55,61 @@ A named payload profile MAY use a wrapper containing an `artifact` and an option
 | **summary** | string | Concise description of deficiencies, uncertainty, and problems. Minimum 1 character. |
 | **method** | URI-reference | Identifier or reference for the method and its version; minimum 1 character. |
 | **assessedAt** | string | Assessment timestamp in RFC 3339 `date-time` format. |
-| **report** | reference object | Optional standalone `$ref` to a detailed report containing, for example, scope, field-level evidence, mappings, indicators and findings. |
 
 An omitted numeric value means not assessed or unavailable, not zero. Omitted `structuralValidity` means no result was supplied; `notEvaluated` explicitly records that the check was not performed. Coverage concerns only the fields actually assessed: a sample establishes coverage only for fields observed in that sample. Mapping confidence is an estimate, not measured accuracy or a calibrated probability unless evaluation evidence supports that interpretation. Completeness depends on the field and use case: a measurement may need a unit while an identifier may not. Structural validity concerns syntax and applicable validation rules; a structurally valid artifact is not necessarily semantically correct.
 
-An assessment refers to the artifact version and scope at the assessment time. Record the time with `assessedAt`, identify the scope in the method, summary, or report, and identify the assessed version using an immutable artifact reference, the inline document's `version`, or `artifactVersion`. If these details are absent, consumers cannot establish the exact version, scope, or time. If the artifact or scope changes, an earlier assessment MUST NOT be assumed to apply. ODPS does not prescribe weights, a formula, or comparability between different methods. A summary does not imply human review or approval; assessment and summary generation may be automated.
+An assessment refers to the artifact version and scope at the assessment time. Record the time with `assessedAt`, identify the scope in the method, summary, or report, and identify the assessed version using an immutable artifact reference, the inline document's `version`, or `artifactVersion`. If these details are absent, consumers cannot establish the exact version, scope, or time. If the artifact or scope changes, an earlier assessment MUST NOT be assumed to apply. ODPS does not require one universal formula or prescribe weights; different methods are not automatically comparable. A summary does not imply human review or approval; assessment and summary generation may be automated.
+
+### Interoperable assessment report profile
+
+An implementation MAY use the optional [assessment report JSON Schema](schema/assessment-report.json) to produce a versioned, machine-readable JSON report referenced from the payload profile `report`. This is an unreleased development profile: its names, schema and method can change before approval. Existing assessment reports and other methods remain valid; `report` does not require this profile. A reference remains a standalone `$ref` and does not itself specify a media type; transport metadata or a publishing agreement can identify `application/json`. An envelope validator does not by itself validate the referenced report, resolve its sources or verify its claims.
+
+The profile identifies its schema with `profileSchema`, and records the assessed artifact and available version, scope and path notation, assessment method and time, and per-field search and mapping states. It may record observed data types separately from types declared by a schema; neither field should be inferred from the other. Relative `profileSchema` and artifact references resolve against the report document. The profile can record candidate concept URIs, source-provided labels and definitions, query origin, search method, vocabulary provenance and separately typed scores. Query origin and search method are distinct: an exact label search for an LLM-suggested term is not the same as an exact search for the original field name. Query text, model and review details are optional; omit sensitive information rather than fabricating it. A recorded acceptance does not itself establish that a human reviewed it. The profile is about the assessment report and does not prescribe the representation of the underlying semantic artifact. A validator SHOULD use a trusted local copy of the schema rather than automatically fetching an arbitrary `profileSchema` URI supplied in a report.
+
+The required `process` describes the observable assessment process, not private model reasoning. `context` records whether its source types and included field paths were recorded, redacted or unavailable, and whether payload values were sent to the model. An explicitly recorded empty source list means no sources were recorded; it is distinct from unavailable information. Context can include fields outside the assessed scope; those fields are not thereby included in the coverage denominator. An optional context `pathNotation` describes those paths when it differs from the assessed scope. `phases` are ordered and individually identified. Each phase records its kind, status and whether field-level results were recorded, redacted or unavailable; optional `dependsOn` identifiers refer only to earlier phases. A phase can identify its method, model and timing when known. A producer using this profile MUST represent the steps it performed; when information is missing or withheld, use the explicit unavailable or redacted states rather than implying that a step did not run.
+
+Recorded field results can describe the input query, LLM-suggested terms, subsequent searches, returned candidate counts and concept URIs, and the resulting proposed, accepted, rejected, unresolved or unevaluated outcome. Each search distinguishes `queryOrigin` from `searchMethod`, records whether its result came from a service or cache when known, and distinguishes successful empty results from failures or searches not run. A query text may itself be marked `included`, `redacted` or `unavailable`. An omitted candidate URI list means the individual identifiers were not recorded; an empty list means an explicitly recorded empty list. A count and list MUST NOT be fabricated for a failed or unperformed search. Explanations produced by a model are assessment evidence, not vocabulary definitions.
+
+The illustrative report records an original exact search, LLM term suggestion, a search using the suggested term, and a candidate assessment as separate linked phases. It records observed outputs and available provenance rather than hidden chain-of-thought. Payload values, credentials, private prompts and sensitive query or context text MUST NOT be included merely to satisfy this profile; disclose only what the data owner authorizes.
+
+When a report declares this profile, its `process`, `fields` and `metrics` MUST conform to the profile schema and the arithmetic below. A field with a partial, failed or unperformed search is not a zero-candidate success. A candidate or proposal is not an accepted mapping. Semantic confidence is not a lexical similarity score; a model estimate is not a calibrated probability without separate supporting evidence. Include calibration method and reference-set identifiers when claiming calibration; the existence of identifiers alone does not establish that calibration is valid.
+
+### Field coverage method v1
+
+This proposed ODPS-specific method is identified in the development report as `odps-field-coverage-v1-draft`. It is a draft-defined method, not an existing external standard, and no permanent public method identifier has been assigned. A report using it MUST expose the numerator, denominator and integer result for each applicable metric. Count unique field paths within the declared scope. Calculate `floor((200 × numerator + denominator) / (2 × denominator))` for a nonzero denominator, which rounds to the nearest percentage with exact halves rounded upward. Omit a metric whose denominator is zero; do not report it as zero.
+
+| Report metric | Denominator | Numerator | Interpretation |
+|---|---|---|---|
+| `candidateCoverage` | Fields whose candidate search is `complete`. | Those fields with one or more returned candidates. | Retrieval coverage; not a mapping or correctness rate. |
+| `mappingCoverage` | Complete-search fields with a mapping status other than `notEvaluated`. | Those fields marked `proposed` or `accepted`. | Includes proposals; not an approval or correctness rate. |
+| `acceptedCoverage` | The same evaluated fields as `mappingCoverage`. | Those fields marked `accepted`. | Recorded acceptances; not automatically a human review rate. |
+
+Fields with partial, failed or unperformed searches are excluded from these denominators and remain visible in the detailed report. An unevaluated mapping is excluded from the two mapping denominators. This method deliberately describes a retrieval-assisted workflow and can exclude valid manually curated mappings without a completed search; other ODPS methods may assess such mappings. Always consider the denominators and excluded statuses with the percentage. Different scopes and methods are not automatically comparable. A sample-based report applies only to observed fields in that sample.
+
+The method's `mappingCoverage` may populate ODPS `assessment.coverage` only when the method and scope make clear that proposals are included; the other two metrics are not interchangeable with it. None of the three ratios is `mappingConfidence`, precision, recall, semantic correctness, or a calibrated probability. See the [illustrative assessment report](semantics-examples/assessment-report.json); it deliberately contains one partial field excluded from its denominators. The report profile defines interoperability and calculation, not whether any particular mapping is correct.
+
+For example, a product in the same directory as the illustrative report and artifact could use this payload profile. The `urn:example:` method is a placeholder, not a published method identifier:
+
+```yaml
+product:
+  semantics:
+    payloads:
+      default:
+        artifact:
+          $ref: ./weather-semantics.json
+        artifactVersion: '1.0'
+        report:
+          $ref: ./assessment-report.json
+        assessment:
+          coverage: 67
+          method: urn:example:field-coverage-v1-draft
+          assessedAt: '2026-12-09T10:00:00Z'
+          summary: >-
+            Two of three evaluated fields have proposed or accepted mappings.
+            A fourth observed field has only a partial search and is excluded.
+```
+
+The report's `artifact.reference` resolves relative to the report itself. Its referenced assessment method and scope must be consistent with the enclosing assessment when they are compared; this proposal does not require a resolver to fetch remote content during structural validation. `calibrated: true` applies to a claim of empirically calibrated semantic correctness, not merely to a correctly calculated lexical distance; supporting references do not establish calibration without checking the underlying evidence.
 
 ### Candidate matching methods
 
@@ -89,6 +140,8 @@ product:
         artifact:
           $ref: https://example.org/semantics/weather-observation.ttl
         artifactVersion: '1.0'
+        report:
+          $ref: https://example.org/reports/weather-observation.json
         assessment:
           overallScore: 76
           coverage: 90
@@ -103,8 +156,6 @@ product:
             are missing.
           method: https://example.org/methods/payload-semantics-assessment/1.0
           assessedAt: '2026-11-28T10:00:00Z'
-          report:
-            $ref: https://example.org/reports/weather-observation.json
 ```
 
 The scores are illustrative and do not define a calculation. The sample's observed-field scope is stated in the summary; a detailed report can make it explicit. The reference does not convey a media type: transport metadata or content can identify the format.

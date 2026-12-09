@@ -165,8 +165,15 @@ class SemanticsTests(unittest.TestCase):
             with self.subTest(assessment=assessment):
                 wrapper['assessment'] = assessment
                 self.assertTrue(self.check()[0])
-        wrapper['assessment'] = {'method': 'urn:example:method:1', 'assessedAt': '2026-11-28T10:00:00Z', 'report': {'$ref': 'report.json'}}
+        wrapper['assessment'] = {'method': 'urn:example:method:1', 'assessedAt': '2026-11-28T10:00:00Z'}
+        wrapper['report'] = {'$ref': 'report.json'}
         self.assertEqual(self.check()[0], [])
+        wrapper['report'] = {'$ref': 'report.json', 'description': 'bad'}
+        self.assertTrue(self.check()[0])
+        wrapper['report'] = {'$ref': 'report.json'}
+        wrapper['assessment']['report'] = {'$ref': 'report.json'}
+        self.assertTrue(self.check()[0])
+        del wrapper['assessment']['report']
         wrapper['artifact']['assessment'] = {}
         self.assertTrue(self.check()[0])
         self.sem['productSemantics']['assessment'] = {}
@@ -179,6 +186,15 @@ class SemanticsTests(unittest.TestCase):
         self.assertEqual(self.check()[0], [])
         (self.root / 'examples/semantics/transactions.ttl').write_text('invalid turtle ;')
         self.assertTrue(any('invalid Turtle' in e for e in self.check()[0]))
+
+    def test_assessment_report_is_explicitly_not_checked(self):
+        self.sem['payloads']['transactions'] = {
+            'artifact': {'$ref': './transactions.ttl'},
+            'report': {'$ref': './assessment-report.json'},
+        }
+        errors, unchecked = self.check()
+        self.assertEqual(errors, [])
+        self.assertTrue(any('assessment report not checked' in x for x in unchecked))
 
     def test_assessment_inline_artifact_and_missing_artifact(self):
         self.sem['payloads']['transactions'] = {'artifact': {'format': 'text/turtle', 'version': '1', 'spec': '@prefix ex: <https://example.org/> .'}, 'assessment': {'coverage': 50}}

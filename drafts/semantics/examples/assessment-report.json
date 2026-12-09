@@ -1,0 +1,370 @@
+{
+  "reportType": "odps-semantic-assessment-report",
+  "reportVersion": "1.0-draft",
+  "artifact": {
+    "reference": "./weather-semantics.json",
+    "version": "1.0"
+  },
+  "scope": {
+    "kind": "observedSample",
+    "description": "Four fields observed in a weather sample",
+    "pathNotation": "RFC 6901 JSON Pointer"
+  },
+  "assessment": {
+    "method": "urn:example:field-coverage-v1-draft",
+    "assessedAt": "2026-12-09T10:00:00Z"
+  },
+  "fields": [
+    {
+      "path": "/temperature",
+      "search": {
+        "status": "complete",
+        "candidateCount": 1
+      },
+      "mapping": {
+        "status": "accepted",
+        "conceptUri": "https://example.org/concepts/temperature"
+      },
+      "review": {
+        "status": "reviewed",
+        "actorType": "human",
+        "reviewedAt": "2026-12-09T10:00:00Z"
+      },
+      "candidates": [
+        {
+          "conceptUri": "https://example.org/concepts/temperature",
+          "label": "temperature",
+          "discovery": [
+            {
+              "queryOrigin": "original",
+              "searchMethod": "exactLabel",
+              "query": "temperature",
+              "source": "https://example.org/vocabulary"
+            }
+          ]
+        }
+      ],
+      "dataTypes": {
+        "observed": [
+          "number"
+        ]
+      }
+    },
+    {
+      "path": "/wind",
+      "search": {
+        "status": "complete",
+        "candidateCount": 2
+      },
+      "mapping": {
+        "status": "proposed",
+        "conceptUri": "https://example.org/concepts/wind-speed"
+      },
+      "review": {
+        "status": "notReviewed"
+      },
+      "candidates": [
+        {
+          "conceptUri": "https://example.org/concepts/wind-speed",
+          "label": "wind speed",
+          "discovery": [
+            {
+              "queryOrigin": "llmSuggested",
+              "searchMethod": "exactLabel",
+              "query": "wind speed",
+              "source": "https://example.org/vocabulary"
+            }
+          ],
+          "scores": [
+            {
+              "kind": "modelEstimate",
+              "value": 80,
+              "scale": {
+                "minimum": 0,
+                "maximum": 100
+              },
+              "method": "urn:example:model-assessment",
+              "calibrated": false
+            }
+          ]
+        }
+      ],
+      "dataTypes": {
+        "observed": [
+          "number"
+        ]
+      }
+    },
+    {
+      "path": "/unknown",
+      "search": {
+        "status": "complete",
+        "candidateCount": 0
+      },
+      "mapping": {
+        "status": "unresolved"
+      },
+      "candidates": [],
+      "dataTypes": {
+        "observed": [
+          "string"
+        ]
+      }
+    },
+    {
+      "path": "/pressure",
+      "search": {
+        "status": "partial",
+        "candidateCount": 1
+      },
+      "mapping": {
+        "status": "notEvaluated"
+      },
+      "candidates": [
+        {
+          "conceptUri": "https://example.org/concepts/pressure"
+        }
+      ],
+      "dataTypes": {
+        "observed": [
+          "number"
+        ]
+      }
+    }
+  ],
+  "metrics": {
+    "candidateCoverage": {
+      "method": "odps-field-coverage-v1-draft",
+      "numerator": 2,
+      "denominator": 3,
+      "value": 67
+    },
+    "mappingCoverage": {
+      "method": "odps-field-coverage-v1-draft",
+      "numerator": 2,
+      "denominator": 3,
+      "value": 67
+    },
+    "acceptedCoverage": {
+      "method": "odps-field-coverage-v1-draft",
+      "numerator": 1,
+      "denominator": 3,
+      "value": 33
+    }
+  },
+  "process": {
+    "context": {
+      "sources": [
+        "payloadStructure",
+        "userProvided"
+      ],
+      "payloadValuesSent": "no",
+      "truncated": false,
+      "fieldPathsStatus": "recorded",
+      "fieldPaths": [
+        "/temperature",
+        "/wind",
+        "/unknown",
+        "/pressure"
+      ],
+      "sourcesStatus": "recorded"
+    },
+    "phases": [
+      {
+        "id": "direct",
+        "kind": "exactSearch",
+        "status": "partial",
+        "resultsStatus": "recorded",
+        "fieldResults": [
+          {
+            "path": "/temperature",
+            "status": "complete",
+            "inputQuery": {
+              "status": "included",
+              "value": "temperature"
+            },
+            "searches": [
+              {
+                "queryOrigin": "original",
+                "searchMethod": "exactLabel",
+                "query": {
+                  "status": "included",
+                  "value": "temperature"
+                },
+                "status": "complete",
+                "candidateCount": 1,
+                "resultSource": "service",
+                "source": "https://example.org/vocabulary",
+                "candidateUris": [
+                  "https://example.org/concepts/temperature"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "/wind",
+            "status": "complete",
+            "inputQuery": {
+              "status": "included",
+              "value": "wind"
+            },
+            "searches": [
+              {
+                "queryOrigin": "original",
+                "searchMethod": "exactLabel",
+                "query": {
+                  "status": "included",
+                  "value": "wind"
+                },
+                "status": "complete",
+                "candidateCount": 1,
+                "resultSource": "service",
+                "source": "https://example.org/vocabulary",
+                "candidateUris": [
+                  "https://example.org/concepts/wind"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "/unknown",
+            "status": "complete",
+            "inputQuery": {
+              "status": "included",
+              "value": "unknown"
+            },
+            "searches": [
+              {
+                "queryOrigin": "original",
+                "searchMethod": "exactLabel",
+                "query": {
+                  "status": "included",
+                  "value": "unknown"
+                },
+                "status": "complete",
+                "candidateCount": 0,
+                "resultSource": "service",
+                "source": "https://example.org/vocabulary",
+                "candidateUris": []
+              }
+            ]
+          },
+          {
+            "path": "/pressure",
+            "status": "partial",
+            "inputQuery": {
+              "status": "included",
+              "value": "pressure"
+            },
+            "searches": [
+              {
+                "queryOrigin": "original",
+                "searchMethod": "exactLabel",
+                "query": {
+                  "status": "included",
+                  "value": "pressure"
+                },
+                "status": "partial",
+                "candidateCount": 1,
+                "resultSource": "service",
+                "source": "https://example.org/vocabulary",
+                "candidateUris": [
+                  "https://example.org/concepts/pressure"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "suggestions",
+        "kind": "querySuggestion",
+        "status": "complete",
+        "dependsOn": [
+          "direct"
+        ],
+        "resultsStatus": "recorded",
+        "model": {
+          "name": "example-model",
+          "provider": "example-provider"
+        },
+        "fieldResults": [
+          {
+            "path": "/wind",
+            "status": "complete",
+            "inputQuery": {
+              "status": "included",
+              "value": "wind"
+            },
+            "suggestedTerms": [
+              {
+                "status": "included",
+                "value": "wind speed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "expanded",
+        "kind": "exactSearch",
+        "status": "complete",
+        "dependsOn": [
+          "suggestions"
+        ],
+        "resultsStatus": "recorded",
+        "fieldResults": [
+          {
+            "path": "/wind",
+            "status": "complete",
+            "searches": [
+              {
+                "queryOrigin": "llmSuggested",
+                "searchMethod": "exactLabel",
+                "query": {
+                  "status": "included",
+                  "value": "wind speed"
+                },
+                "status": "complete",
+                "candidateCount": 1,
+                "resultSource": "service",
+                "source": "https://example.org/vocabulary",
+                "candidateUris": [
+                  "https://example.org/concepts/wind-speed"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "assessment",
+        "kind": "candidateAssessment",
+        "status": "complete",
+        "dependsOn": [
+          "expanded"
+        ],
+        "resultsStatus": "recorded",
+        "model": {
+          "name": "example-model",
+          "provider": "example-provider"
+        },
+        "fieldResults": [
+          {
+            "path": "/wind",
+            "status": "complete",
+            "candidateUris": [
+              "https://example.org/concepts/wind-speed"
+            ],
+            "outcome": {
+              "status": "proposed",
+              "conceptUri": "https://example.org/concepts/wind-speed"
+            },
+            "reason": "Illustrative model recommendation; not an approved mapping."
+          }
+        ]
+      }
+    ]
+  },
+  "profileSchema": "../schema/assessment-report.json"
+}

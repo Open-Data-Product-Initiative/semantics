@@ -12,6 +12,23 @@ Status: **unreleased development draft**. ODPS 4.2 under `source/` remains autho
 
 An optional [payload assessment](data-semantics.md#payload-semantics-assessment) uses a payload profile wrapper with an `artifact` document or standalone reference and separate `assessment`. `artifactVersion` can identify the version of a referenced artifact. Scores are method-specific and do not imply semantic correctness, review or approval. The checker validates the assessment envelope and compares versions when both are inline; it does not verify assessment claims, reports, scope or the version of referenced artifacts.
 
+An optional interoperable assessment report development profile is defined by
+[`schema/assessment-report.json`](schema/assessment-report.json), the
+[field-coverage method](methods/field-coverage-v1.md), and an
+[illustrative report](examples/assessment-report.json). The profile and method
+are ODPS draft proposals, not published standards; other assessment reports
+remain valid. The report records context sources and ordered process phases,
+including per-field inputs, searches, candidate identifiers, model suggestions
+and outcomes when available. Sensitive details may be explicitly redacted.
+Validate the profile's structure and counts locally with
+`python3 drafts/semantics/assessment_report.py drafts/semantics/examples/assessment-report.json`.
+Install the declared `requirements-dev.txt` dependencies, including
+`jsonschema[format]`, before running the checker. If the RFC 3339 date-time
+checker is unavailable, the report checker fails rather than silently skipping it.
+This independent check does not prove all phases were reported, resolve references,
+verify evidence, or prove semantic correctness, review or calibration. The example method URI uses the
+reserved `example` namespace as a placeholder, not a published identifier.
+
 ## Access bindings
 
 A data access profile may bind one payload using a reference object:

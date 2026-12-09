@@ -130,6 +130,8 @@ def check(path):
             previous_errors = len(errors)
             shape(value, 'PayloadSemanticProfile')
             if len(errors) == previous_errors:
+                if 'report' in value:
+                    unchecked.append(f'{label}: assessment report not checked')
                 artifact = value['artifact']
                 if (isinstance(artifact, dict) and 'version' in artifact
                         and 'artifactVersion' in value and artifact['version'] != value['artifactVersion']):

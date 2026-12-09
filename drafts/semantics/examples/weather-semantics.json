@@ -1,0 +1,8 @@
+{
+  "description": "Illustrative semantic artifact for the assessment report example; not an ODPS-defined mapping model.",
+  "version": "1.0",
+  "mappings": [
+    {"path": "/temperature", "concept": "https://example.org/concepts/temperature", "status": "accepted"},
+    {"path": "/wind", "concept": "https://example.org/concepts/wind-speed", "status": "proposed"}
+  ]
+}

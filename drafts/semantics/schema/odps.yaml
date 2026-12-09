@@ -1149,8 +1149,6 @@ $defs:
       assessedAt:
         type: string
         format: date-time
-      report:
-        $ref: '#/$defs/SemanticReference'
     required: []
     additionalProperties: false
   PayloadSemanticProfile:
@@ -1163,6 +1161,8 @@ $defs:
         artifactVersion: *id001
         assessment:
           $ref: '#/$defs/SemanticAssessment'
+        report:
+          $ref: '#/$defs/SemanticReference'
       required:
       - artifact
       additionalProperties: false
