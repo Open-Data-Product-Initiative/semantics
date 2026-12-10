@@ -1085,6 +1085,13 @@ $defs:
     minProperties: 1
     additionalProperties: false
     description: Allows multilingual text fields where keys are ISO 639-1 language codes.
+  ConfidenceMethod:
+    type: string
+    enum:
+    - exact
+    - normalized-levenshtein
+    - jaro-winkler
+    - jaccard
   SemanticReference: &id004
     type: object
     properties:
@@ -1163,12 +1170,17 @@ $defs:
           $ref: '#/$defs/SemanticAssessment'
         report:
           $ref: '#/$defs/SemanticReference'
+        confidenceMethod:
+          $ref: '#/$defs/ConfidenceMethod'
       required:
       - artifact
       additionalProperties: false
   SemanticObject:
     type: object
     properties:
+      generatedAt:
+        type: string
+        format: date-time
       sources:
         type: object
         minProperties: 1

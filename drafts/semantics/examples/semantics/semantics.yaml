@@ -1,3 +1,4 @@
+generatedAt: '2026-12-10T08:00:00Z'
 sources:
   glossary:
     name: Enterprise glossary
@@ -18,6 +19,7 @@ payloads:
     artifact:
       $ref: https://example.org/semantics/weather-observation.ttl
     artifactVersion: '1.0'
+    confidenceMethod: normalized-levenshtein
     report:
       $ref: https://example.org/reports/weather-observation.json
     assessment:

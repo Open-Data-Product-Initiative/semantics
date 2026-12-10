@@ -38,6 +38,14 @@ class SemanticsTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertTrue(any('operation selectors not checked' in x for x in unchecked))
 
+    def test_semantics_generated_at_requires_rfc3339_datetime(self):
+        self.sem['generatedAt'] = '2026-12-10T08:00:00Z'
+        self.assertEqual(self.check()[0], [])
+        self.sem['generatedAt'] = 'not-a-date'
+        self.assertTrue(self.check()[0])
+        self.sem.pop('generatedAt')
+        self.assertEqual(self.check()[0], [])
+
     def test_schema_representations_match(self):
         self.assertEqual(json.loads((HERE / 'schema/odps.json').read_text()), yaml.safe_load((HERE / 'schema/odps.yaml').read_text()))
 
@@ -135,6 +143,18 @@ class SemanticsTests(unittest.TestCase):
     def test_no_semantics_with_binding_fails(self):
         self.product['product'].pop('semantics')
         self.assertTrue(any('requires product.semantics' in e for e in self.check()[0]))
+
+    def test_confidence_method_enum(self):
+        wrapper = {'artifact': {'$ref': './transactions.ttl'}}
+        self.sem['payloads']['transactions'] = wrapper
+        for method in ('exact', 'normalized-levenshtein', 'jaro-winkler', 'jaccard'):
+            with self.subTest(method=method):
+                wrapper['confidenceMethod'] = method
+                self.assertEqual(self.check()[0], [])
+        for method in ('levenshtein', 'unknown', None):
+            with self.subTest(method=method):
+                wrapper['confidenceMethod'] = method
+                self.assertTrue(self.check()[0])
 
     def test_assessment_scores_and_optional_values(self):
         wrapper = {'artifact': {'$ref': './transactions.ttl'}, 'assessment': {}}

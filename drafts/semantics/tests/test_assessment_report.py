@@ -33,6 +33,23 @@ class AssessmentReportTests(unittest.TestCase):
         self.assertEqual((EXAMPLE.parent / self.report['profileSchema']).resolve(), SCHEMA.resolve())
         self.assertTrue((EXAMPLE.parent / self.report['artifact']['reference']).is_file())
 
+    def test_confidence_method_and_score_ranges(self):
+        report = copy.deepcopy(self.report)
+        candidate = report['fields'][1]['candidates'][0]
+        for method in ('exact', 'normalized-levenshtein', 'jaro-winkler', 'jaccard'):
+            report['confidenceMethod'] = method
+            report['confidenceNormalization'] = 'NFKC and case folding'
+            candidate['confidence'] = 92
+            self.assertEqual(module.check(report), [])
+        report['confidenceMethod'] = 'unknown'
+        self.assertTrue(module.check(report))
+        report['confidenceMethod'] = 'exact'
+        for value in (-1, 101, 1.5):
+            candidate['confidence'] = value
+            self.assertTrue(module.check(report))
+        candidate['confidence'] = None
+        self.assertEqual(module.check(report), [])
+
     def test_profile_schema_reference_is_not_fetched(self):
         report = copy.deepcopy(self.report)
         report['profileSchema'] = 'https://example.invalid/unavailable-schema.json'

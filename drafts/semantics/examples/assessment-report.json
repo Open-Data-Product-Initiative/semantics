@@ -23,7 +23,8 @@
       },
       "mapping": {
         "status": "accepted",
-        "conceptUri": "https://example.org/concepts/temperature"
+        "conceptUri": "https://example.org/concepts/temperature",
+        "confidence": 100
       },
       "review": {
         "status": "reviewed",
@@ -39,9 +40,11 @@
               "queryOrigin": "original",
               "searchMethod": "exactLabel",
               "query": "temperature",
-              "source": "https://example.org/vocabulary"
+              "source": "https://example.org/vocabulary",
+              "labelSimilarity": 100
             }
-          ]
+          ],
+          "confidence": 100
         }
       ],
       "dataTypes": {
@@ -58,7 +61,8 @@
       },
       "mapping": {
         "status": "proposed",
-        "conceptUri": "https://example.org/concepts/wind-speed"
+        "conceptUri": "https://example.org/concepts/wind-speed",
+        "confidence": 40
       },
       "review": {
         "status": "notReviewed"
@@ -72,7 +76,8 @@
               "queryOrigin": "llmSuggested",
               "searchMethod": "exactLabel",
               "query": "wind speed",
-              "source": "https://example.org/vocabulary"
+              "source": "https://example.org/vocabulary",
+              "labelSimilarity": 100
             }
           ],
           "scores": [
@@ -86,7 +91,8 @@
               "method": "urn:example:model-assessment",
               "calibrated": false
             }
-          ]
+          ],
+          "confidence": 40
         }
       ],
       "dataTypes": {
@@ -366,5 +372,7 @@
       }
     ]
   },
-  "profileSchema": "../schema/assessment-report.json"
+  "profileSchema": "../schema/assessment-report.json",
+  "confidenceMethod": "normalized-levenshtein",
+  "confidenceNormalization": "Unicode NFKC, case folding and whitespace collapsing; original field names are compared to labels."
 }
