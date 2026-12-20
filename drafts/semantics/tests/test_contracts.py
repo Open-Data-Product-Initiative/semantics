@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -80,6 +81,16 @@ class ContractsDraftTests(unittest.TestCase):
         del doc['product']['contract']['default']['checksum']
         self.validator.validate(doc)
 
+    def test_contract_version_and_legacy_alias_are_exclusive(self):
+        doc = copy.deepcopy(self.example)
+        profile = doc['product']['contract']['default']
+        self.assertEqual(profile['version'], '0.7.7')
+        self.validator.validate(doc)
+        profile['contractVersion'] = profile['version']
+        self.assertFalse(self.validator.is_valid(doc))
+        del profile['version']
+        self.validator.validate(doc)
+
     def test_default_and_reference_object_rules_are_preserved(self):
         doc = copy.deepcopy(self.example)
         del doc['product']['contract']['default']
@@ -102,8 +113,23 @@ class ContractsDraftTests(unittest.TestCase):
             page = (staged / 'source/includes/_datacontract.md').read_text()
             self.assertIn('FLUID', page)
             self.assertIn('scope', page)
+            self.assertGreaterEqual(page.count('```yaml'), 4)
+            self.assertIn('type: ODCS', page)
+            self.assertIn('type: FLUID', page)
+            self.assertIn('contract-profiles.yaml', page)
+            self.assertIn('hashType: SHA-256', page)
+            self.assertIn("#/product/contract/ordersData", page)
+            for snippet in re.findall(r'```yaml\s*\n(.*?)```', page, re.DOTALL):
+                doc = copy.deepcopy(self.example)
+                doc['product'].pop('contract', None)
+                doc['product'].pop('dataAccess', None)
+                doc['product'].update(yaml.safe_load(snippet)['product'])
+                self.validator.validate(doc)
+
             self.assertIn('semantics-examples/fluid-and-odcs.yaml', page)
             self.assertTrue((staged / 'source/semantics-examples/fluid-and-odcs.yaml').is_file())
+            self.assertIn('(examples/DataContract/contract-profiles.yml)', page)
+            self.assertTrue((staged / 'source/examples/DataContract/contract-profiles.yml').is_file())
             self.assertIn('Contract profile', (staged / 'source/includes/_dataaccess.md').read_text())
 
     def test_contract_schema_keeps_existing_profile_fields(self):

@@ -13,12 +13,12 @@ product:
     default:
       scope: data
       type: ODCS
-      contractVersion: "3.1.0"
+      version: "3.1.0"
       contractURL: https://example.org/contracts/orders.odcs.yaml
     delivery:
       scope: product
       type: FLUID
-      contractVersion: "0.7.7"
+      version: "0.7.7"
       contractURL: https://example.org/contracts/orders.fluid.yaml
   dataAccess:
     default:

@@ -33,7 +33,8 @@ contract['properties']['id']['description'] = 'Identifier of the contract instan
 contract['properties']['type']['description'] = 'Specification used to describe the contract.'
 contract['properties']['type']['enum'] = ['ODCS', 'DCS', 'FLUID']
 contract['properties']['scope'] = {'type': 'string', 'enum': ['data', 'product'], 'description': 'Primary focus of the contract in this product: data or product. An omitted scope is unspecified.'}
-contract['properties']['contractVersion']['description'] = 'Version of the contract specification named by type, not the version of the contract instance.'
+contract['properties']['version'] = {'type': 'string', 'description': 'Version of the contract specification named by type, not the version of the contract instance.'}
+contract['properties']['contractVersion']['description'] = 'Legacy alias for version, retained for ODPS 4.2 compatibility; do not use both.'
 contract['properties']['contractURL']['description'] = 'URL identifying the contract document or its entry in a contract management system.'
 contract['properties']['spec']['description'] = 'Inline contract content, according to the specification named by type.'
 # Integrity metadata identifies the exact representation retrieved at contractURL.
@@ -45,6 +46,7 @@ contract['allOf'] = [
      'then': {'properties': {'checksum': {'minLength': length, 'maxLength': length}}}}
     for algorithm, length in [('SHA-256', 64), ('SHA-384', 96), ('SHA-512', 128)]
 ]
+contract['allOf'].append({'not': {'required': ['version', 'contractVersion']}})
 
 base['$defs']['DataAccessItem']['properties']['contract']['description'] = 'Optional reference to a named contract profile associated with this access interface.'
 base['$defs']['ContractReference']['description'] = 'Reference from a Data Access profile to a named contract profile.'

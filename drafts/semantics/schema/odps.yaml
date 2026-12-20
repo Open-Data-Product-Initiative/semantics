@@ -228,7 +228,7 @@ $defs:
         - FLUID
       contractVersion:
         type: string
-        description: Version of the contract specification named by type, not the version of the contract instance.
+        description: Legacy alias for version, retained for ODPS 4.2 compatibility; do not use both.
       contractURL:
         type: string
         format: uri
@@ -242,6 +242,9 @@ $defs:
         - data
         - product
         description: 'Primary focus of the contract in this product: data or product. An omitted scope is unspecified.'
+      version:
+        type: string
+        description: Version of the contract specification named by type, not the version of the contract instance.
       hashType:
         type: string
         enum:
@@ -296,6 +299,10 @@ $defs:
           checksum:
             minLength: 128
             maxLength: 128
+    - not:
+        required:
+        - version
+        - contractVersion
   ContractProfilePackageReference:
     type: object
     description: References an external package containing named data contract profiles. The referenced package must contain

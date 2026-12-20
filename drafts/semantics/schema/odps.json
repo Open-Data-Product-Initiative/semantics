@@ -285,7 +285,7 @@
                 },
                 "contractVersion": {
                     "type": "string",
-                    "description": "Version of the contract specification named by type, not the version of the contract instance."
+                    "description": "Legacy alias for version, retained for ODPS 4.2 compatibility; do not use both."
                 },
                 "contractURL": {
                     "type": "string",
@@ -303,6 +303,10 @@
                         "product"
                     ],
                     "description": "Primary focus of the contract in this product: data or product. An omitted scope is unspecified."
+                },
+                "version": {
+                    "type": "string",
+                    "description": "Version of the contract specification named by type, not the version of the contract instance."
                 },
                 "hashType": {
                     "type": "string",
@@ -390,6 +394,14 @@
                                 "maxLength": 128
                             }
                         }
+                    }
+                },
+                {
+                    "not": {
+                        "required": [
+                            "version",
+                            "contractVersion"
+                        ]
                     }
                 }
             ]

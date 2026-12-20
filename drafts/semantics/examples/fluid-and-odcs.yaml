@@ -14,7 +14,7 @@ product:
       id: commerce.nested-events
       scope: product
       type: FLUID
-      contractVersion: "0.7.7"
+      version: "0.7.7"
       contractURL: https://example.org/contracts/nested-events.fluid.yaml
       # Synthetic illustration only; not a digest of the placeholder URL.
       hashType: SHA-256
@@ -23,7 +23,7 @@ product:
       id: commerce.nested-events.orders
       scope: data
       type: ODCS
-      contractVersion: "3.1.0"
+      version: "3.1.0"
       contractURL: https://example.org/contracts/orders.odcs.yaml
   dataAccess:
     default:

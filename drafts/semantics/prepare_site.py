@@ -24,7 +24,9 @@ layout.write_text(text, encoding='utf-8')
 semantics = (DRAFT / 'data-semantics.md').read_text(encoding='utf-8')
 (SOURCE / 'includes/_semantics.md').write_text(semantics, encoding='utf-8')
 contracts = (DRAFT / 'contracts.md').read_text(encoding='utf-8')
-contracts = contracts.replace('(examples/', '(semantics-examples/')
+contracts = contracts.replace('(../../source/examples/', '(examples/')
+for name in ('fluid-and-odcs.yaml', 'odcs-and-fluid.yaml'):
+    contracts = contracts.replace(f'(examples/{name})', f'(semantics-examples/{name})')
 (SOURCE / 'includes/_datacontract.md').write_text(contracts, encoding='utf-8')
 access = SOURCE / 'includes/_dataaccess.md'
 access_text = access.read_text(encoding='utf-8').replace('Data Contract profile', 'Contract profile').replace('Data Contract object', 'Contract object')
