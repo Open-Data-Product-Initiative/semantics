@@ -35,12 +35,13 @@ contract['properties']['type']['enum'] = ['ODCS', 'DCS', 'FLUID']
 contract['properties']['scope'] = {'type': 'string', 'enum': ['data', 'product'], 'description': 'Primary focus of the contract in this product: data or product. An omitted scope is unspecified.'}
 contract['properties']['version'] = {'type': 'string', 'description': 'Version of the contract specification named by type, not the version of the contract instance.'}
 contract['properties'].pop('contractVersion')
-contract['properties']['contractURL']['description'] = 'URL identifying the contract document or its entry in a contract management system.'
+contract['properties'].pop('contractURL')
+contract['properties']['url'] = {'type': 'string', 'format': 'uri', 'description': 'URL identifying the contract document or its entry in a contract management system.'}
 contract['properties']['spec']['description'] = 'Inline contract content, according to the specification named by type.'
-# Integrity metadata identifies the exact representation retrieved at contractURL.
-contract['properties']['hashType'] = {'type': 'string', 'enum': ['SHA-256', 'SHA-384', 'SHA-512'], 'description': 'Hash algorithm used for the bytes of the contract artifact at contractURL.'}
-contract['properties']['checksum'] = {'type': 'string', 'pattern': '^[0-9a-fA-F]+$', 'description': 'Full hexadecimal digest of the contract artifact at contractURL.'}
-contract['dependentRequired'] = {'hashType': ['checksum', 'contractURL'], 'checksum': ['hashType', 'contractURL']}
+# Integrity metadata identifies the exact representation retrieved at url.
+contract['properties']['hashType'] = {'type': 'string', 'enum': ['SHA-256', 'SHA-384', 'SHA-512'], 'description': 'Hash algorithm used for the bytes of the contract artifact at url.'}
+contract['properties']['checksum'] = {'type': 'string', 'pattern': '^[0-9a-fA-F]+$', 'description': 'Full hexadecimal digest of the contract artifact at url.'}
+contract['dependentRequired'] = {'hashType': ['checksum', 'url'], 'checksum': ['hashType', 'url']}
 contract['allOf'] = [
     {'if': {'properties': {'hashType': {'const': algorithm}}, 'required': ['hashType']},
      'then': {'properties': {'checksum': {'minLength': length, 'maxLength': length}}}}

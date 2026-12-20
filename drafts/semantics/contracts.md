@@ -21,12 +21,12 @@ product:
       id: CONTRACT-001
       type: ODCS
       version: "3.1.0"
-      contractURL: https://example.org/contracts/default.odcs.yaml
+      url: https://example.org/contracts/default.odcs.yaml
     internal:
       id: CONTRACT-002
       type: ODCS
       version: "3.1.0"
-      contractURL: https://example.org/contracts/internal.odcs.yaml
+      url: https://example.org/contracts/internal.odcs.yaml
 ```
 
 > Example: FLUID and ODCS contracts, with an optional checksum and a Data Access binding. The digest is illustrative and does not describe the placeholder URL.
@@ -39,7 +39,7 @@ product:
       scope: product
       type: FLUID
       version: "0.7.7"
-      contractURL: https://example.org/contracts/nested-events.fluid.yaml
+      url: https://example.org/contracts/nested-events.fluid.yaml
       hashType: SHA-256
       checksum: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
     ordersData:
@@ -47,7 +47,7 @@ product:
       scope: data
       type: ODCS
       version: "3.1.0"
-      contractURL: https://example.org/contracts/orders.odcs.yaml
+      url: https://example.org/contracts/orders.odcs.yaml
   dataAccess:
     default:
       outputPortType: SQL
@@ -87,10 +87,10 @@ product:
 | `type` | string | OPTIONAL specification used for the contract: `ODCS`, `DCS`, or `FLUID`. Scope and type are independent. |
 | `id` | string | OPTIONAL identifier of the contract instance. Its identifier and uniqueness conventions are defined by its publisher or contract specification. |
 | `version` | string | OPTIONAL version of the specification identified by `type`, not the product version or the contract instance revision. Quote version strings in YAML. |
-| `contractURL` | URI | OPTIONAL URL identifying the contract document or a contract-management entry. A management URL does not necessarily identify immutable document bytes. |
+| `url` | URI | OPTIONAL URL identifying the contract document or a contract-management entry. A management URL does not necessarily identify immutable document bytes. |
 | `spec` | object | OPTIONAL inline contract content. Its interpretation is determined by the selected contract specification. |
-| `hashType` | string | OPTIONAL digest algorithm: `SHA-256`, `SHA-384` or `SHA-512`. Requires `checksum` and `contractURL`. |
-| `checksum` | string | OPTIONAL full hexadecimal digest of the contract artifact identified by `contractURL`. Requires `hashType` and `contractURL`. |
+| `hashType` | string | OPTIONAL digest algorithm: `SHA-256`, `SHA-384` or `SHA-512`. Requires `checksum` and `url`. |
+| `checksum` | string | OPTIONAL full hexadecimal digest of the contract artifact identified by `url`. Requires `hashType` and `url`. |
 | `$ref` | URI reference | OPTIONAL reference to an individual ODPS Contract profile. It is not automatically a reference to an arbitrary raw FLUID or ODCS document. |
 
 The existing Contract object permits the fields above without requiring `type` or `scope`, and remains closed to unspecified properties. This proposal does not introduce a new requirement for existing profiles. When `scope` is present, it MUST be exactly `data` or `product`. A consumer MUST treat an absent scope as unspecified, not as `data`, and MUST NOT infer scope from the contract type. A `scope` assertion is supplied by the publisher; schema validation alone does not verify it.
@@ -99,13 +99,13 @@ Use `version` to state the version of the contract specification named by `type`
 
 For a contract with both data and product concerns, the publisher chooses the primary focus in this ODPS context; neither value prevents the contract from covering the other concern. If no primary focus can be chosen, omit `scope`. A contract's scope is independent of its `type`: do not assume every FLUID contract is product-scoped or every ODCS or DCS contract is data-scoped.
 
-`contractURL` and `spec` retain their existing purposes. This proposal does not impose precedence or an exclusivity constraint when both are supplied. A portable publication should state how they relate and how to identify the authoritative revision. Do not include credentials or sensitive implementation details in a public document or an inline contract.
+`url` and `spec` retain their existing purposes. This proposal does not impose precedence or an exclusivity constraint when both are supplied. A portable publication should state how they relate and how to identify the authoritative revision. Do not include credentials or sensitive implementation details in a public document or an inline contract.
 
 ## Optional contract integrity metadata
 
-A profile MAY provide `hashType` and `checksum` to identify the exact contract artifact at `contractURL`. The fields are optional as a pair: when either is present, both and `contractURL` MUST be present. `hashType` MUST be `SHA-256`, `SHA-384` or `SHA-512`; `checksum` MUST be the full hexadecimal digest (64, 96 or 128 hexadecimal characters respectively). Uppercase and lowercase hexadecimal are equivalent. This does not imply that an algorithm is verified merely because its identifier and digest have valid syntax.
+A profile MAY provide `hashType` and `checksum` to identify the exact contract artifact at `url`. The fields are optional as a pair: when either is present, both and `url` MUST be present. `hashType` MUST be `SHA-256`, `SHA-384` or `SHA-512`; `checksum` MUST be the full hexadecimal digest (64, 96 or 128 hexadecimal characters respectively). Uppercase and lowercase hexadecimal are equivalent. This does not imply that an algorithm is verified merely because its identifier and digest have valid syntax.
 
-When integrity metadata is present, `contractURL` MUST resolve to the specific downloadable artifact being identified, not merely a management page or mutable representation chosen through content negotiation. The digest covers the artifact's exact downloaded bytes after HTTP content decoding, before parsing or unpacking; no YAML, JSON or line-ending normalization is performed. For an archive it covers the archive bytes as a whole. Referenced external files are not covered unless included in that archive. If a URL cannot serve a stable artifact, omit the pair or use a stable artifact URL. A `spec` embedded inline is not covered by this pair; this proposal does not define canonical serialization of inline content. A profile's `$ref` resolves an ODPS Contract profile and is not the artifact hashed by these properties.
+When integrity metadata is present, `url` MUST resolve to the specific downloadable artifact being identified, not merely a management page or mutable representation chosen through content negotiation. The digest covers the artifact's exact downloaded bytes after HTTP content decoding, before parsing or unpacking; no YAML, JSON or line-ending normalization is performed. For an archive it covers the archive bytes as a whole. Referenced external files are not covered unless included in that archive. If a URL cannot serve a stable artifact, omit the pair or use a stable artifact URL. A `spec` embedded inline is not covered by this pair; this proposal does not define canonical serialization of inline content. A profile's `$ref` resolves an ODPS Contract profile and is not the artifact hashed by these properties.
 
 The pair describes an expected artifact. An implementation that checks it retrieves the specified artifact, applies the named algorithm to those bytes and compares the entire digest; it reports a match, mismatch, or a check that could not be performed. Ordinary ODPS schema validation checks field syntax and dependencies only; it does not retrieve or hash artifacts. A checksum does not establish the source's authenticity, prove that a contract was deployed or executed, or identify a separate build file. If a FLUID contract and a build artifact are different files, this contract checksum identifies the contract artifact only. A separate build reference remains future work.
 
@@ -115,7 +115,7 @@ A Data Access profile MAY use its existing reference-only `contract` object to i
 
 A reference is not restricted by `scope` or `type`: a Data Access profile MAY reference a product-scoped contract when that contract is the one the publisher wishes to associate with that interface. The reference expresses an association; it does not assert which parts of a multi-exposure FLUID document apply, validate the content, or prove compliance. A single Data Access profile currently has one such `contract` reference, not a list. This proposal does not define multiple contract bindings, an exposure selector, or a machine-readable relationship between FLUID and an ODCS document.
 
-See complete examples of [FLUID as default](examples/fluid-and-odcs.yaml) and [ODCS as default](examples/odcs-and-fluid.yaml). The existing examples cover [named profiles](examples/contracts/contract-profiles.yml), [Data Access bindings](examples/contracts/contract-access-reference.yml), [an external individual profile](examples/contracts/contract-external-profile.yml), [inline contract content](examples/contracts/datacontract-inline.yml), and [an external profile package](examples/contracts/contract-profiles-package.yml). Example URLs are placeholders. A profile's `contractURL` locates the contract or its management record; a Data Access `$ref` points to the ODPS profile, not directly to the contract URL. JSON Pointer escaping, document-relative references, external profile packages and default-profile requirements retain the existing ODPS 4.2 rules.
+See complete examples of [FLUID as default](examples/fluid-and-odcs.yaml) and [ODCS as default](examples/odcs-and-fluid.yaml). The existing examples cover [named profiles](examples/contracts/contract-profiles.yml), [Data Access bindings](examples/contracts/contract-access-reference.yml), [an external individual profile](examples/contracts/contract-external-profile.yml), [inline contract content](examples/contracts/datacontract-inline.yml), and [an external profile package](examples/contracts/contract-profiles-package.yml). Example URLs are placeholders. A profile's `url` locates the contract or its management record; a Data Access `$ref` points to the ODPS profile, not directly to the contract URL. JSON Pointer escaping, document-relative references, external profile packages and default-profile requirements retain the existing ODPS 4.2 rules.
 
 ## Consistency and interpretation
 
@@ -125,7 +125,7 @@ An implementation MAY perform additional type-specific validation and consistenc
 
 ## Compatibility and adoption
 
-ODPS 4.3 uses `version` in each Contract profile. This is a breaking change for ODPS 4.2 profiles using `contractVersion`: migrate them by renaming that property to `version` without changing its value. Apply the same change within external Contract profiles and profile packages. A 4.2 validator will not accept the new 4.3 property or necessarily accept the new type and scope; select the appropriate schema for the document version. No migration is needed for profiles that omit the version property.
+ODPS 4.3 uses `version` and `url` in each Contract profile. This is a breaking change for ODPS 4.2 profiles using `contractVersion` or `contractURL`: migrate those properties to `version` and `url` respectively without changing their values. Apply the same changes within external Contract profiles and profile packages. A 4.2 validator will not accept the new 4.3 property or necessarily accept the new type and scope; select the appropriate schema for the document version. Profiles that omit both renamed properties need no migration for this change.
 
 `FLUID` is the current type identifier in this proposal. A future name or governance change requires a separate decision defining compatibility, aliases and any migration; no future name or equivalence is assumed. Origin, attribution, governance and participation are matters for the contributors and the TSC to agree, not consequences of adding a type.
 

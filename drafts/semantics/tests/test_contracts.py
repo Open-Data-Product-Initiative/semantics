@@ -42,6 +42,7 @@ class ContractsDraftTests(unittest.TestCase):
         self.assertFalse(self.validator.is_valid(doc))
         profile = doc['product']['contract']['default']
         profile['version'] = profile.pop('contractVersion')
+        profile['url'] = profile.pop('contractURL')
         doc['version'] = '4.3'
         self.validator.validate(doc)
 
@@ -82,7 +83,7 @@ class ContractsDraftTests(unittest.TestCase):
                 self.assertFalse(self.validator.is_valid(doc))
                 target['checksum'] = 'g' * digits
                 self.assertFalse(self.validator.is_valid(doc))
-        for missing in ('hashType', 'checksum', 'contractURL'):
+        for missing in ('hashType', 'checksum', 'url'):
             doc = copy.deepcopy(self.example)
             del doc['product']['contract']['default'][missing]
             with self.subTest(missing=missing):
@@ -101,6 +102,13 @@ class ContractsDraftTests(unittest.TestCase):
         self.assertEqual(profile['version'], '0.7.7')
         self.validator.validate(doc)
         profile['contractVersion'] = profile.pop('version')
+        self.assertFalse(self.validator.is_valid(doc))
+
+    def test_only_url_is_accepted(self):
+        doc = copy.deepcopy(self.example)
+        profile = doc['product']['contract']['default']
+        self.validator.validate(doc)
+        profile['contractURL'] = profile.pop('url')
         self.assertFalse(self.validator.is_valid(doc))
 
     def test_default_and_reference_object_rules_are_preserved(self):
@@ -147,7 +155,7 @@ class ContractsDraftTests(unittest.TestCase):
     def test_contract_schema_keeps_existing_profile_fields(self):
         old = self.baseline['$defs']['Contract']['properties']
         new = self.schema['$defs']['Contract']['properties']
-        self.assertEqual(set(old) - set(new), {'contractVersion'})
+        self.assertEqual(set(old) - set(new), {'contractVersion', 'contractURL'})
         self.assertIn('version', new)
         self.assertEqual(new['type']['enum'], ['ODCS', 'DCS', 'FLUID'])
         self.assertEqual(new['scope']['enum'], ['data', 'product'])

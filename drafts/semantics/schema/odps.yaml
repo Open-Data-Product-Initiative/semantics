@@ -226,10 +226,6 @@ $defs:
         - ODCS
         - DCS
         - FLUID
-      contractURL:
-        type: string
-        format: uri
-        description: URL identifying the contract document or its entry in a contract management system.
       spec:
         type: object
         description: Inline contract content, according to the specification named by type.
@@ -242,26 +238,30 @@ $defs:
       version:
         type: string
         description: Version of the contract specification named by type, not the version of the contract instance.
+      url:
+        type: string
+        format: uri
+        description: URL identifying the contract document or its entry in a contract management system.
       hashType:
         type: string
         enum:
         - SHA-256
         - SHA-384
         - SHA-512
-        description: Hash algorithm used for the bytes of the contract artifact at contractURL.
+        description: Hash algorithm used for the bytes of the contract artifact at url.
       checksum:
         type: string
         pattern: ^[0-9a-fA-F]+$
-        description: Full hexadecimal digest of the contract artifact at contractURL.
+        description: Full hexadecimal digest of the contract artifact at url.
     minProperties: 1
     additionalProperties: false
     dependentRequired:
       hashType:
       - checksum
-      - contractURL
+      - url
       checksum:
       - hashType
-      - contractURL
+      - url
     allOf:
     - if:
         properties:

@@ -6,12 +6,12 @@ product:
       id: CONTRACT-001
       type: ODCS
       version: 2.2.2
-      contractURL: https://example.org/contracts/default
+      url: https://example.org/contracts/default
     restricted:
       id: CONTRACT-002
       type: ODCS
       version: 2.2.2
-      contractURL: https://example.org/contracts/restricted
+      url: https://example.org/contracts/restricted
   dataAccess:
     default:
       outputPortType: API

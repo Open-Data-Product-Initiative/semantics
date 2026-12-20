@@ -14,12 +14,12 @@ product:
       scope: data
       type: ODCS
       version: "3.1.0"
-      contractURL: https://example.org/contracts/orders.odcs.yaml
+      url: https://example.org/contracts/orders.odcs.yaml
     delivery:
       scope: product
       type: FLUID
       version: "0.7.7"
-      contractURL: https://example.org/contracts/orders.fluid.yaml
+      url: https://example.org/contracts/orders.fluid.yaml
   dataAccess:
     default:
       outputPortType: SQL
