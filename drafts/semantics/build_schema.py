@@ -7,7 +7,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 base = json.loads((ROOT / 'source/schema/odps.json').read_text())
-base['title'] = 'ODPS 4.3 Development version — semantics draft'
+base['title'] = 'ODPS 4.3 Development version — semantics and contracts draft'
 base['description'] = 'Development version, not a released standard. Unreleased ODPS 4.3 schema based on ODPS 4.2.'
 ref = lambda name: {'$ref': '#/$defs/' + name}
 string = {'type': 'string', 'minLength': 1}
@@ -26,6 +26,18 @@ semantics['anyOf'] = [{'required': ['productSemantics']}, {'required': ['payload
 binding = closed({'operationId': string, 'status': {'type': 'string', 'pattern': '^(?:[1-5][0-9][0-9]|default)$'}, 'mediaType': string, 'semantics': ref('SemanticAccessReference')}, ['operationId', 'semantics'])
 bindings = closed({'bindings': {'type': 'array', 'minItems': 1, 'items': binding}}, ['bindings'])
 base['$defs'].update({'SemanticReference': reference, 'SemanticDocument': doc, 'SemanticProfile': {'oneOf': [ref('SemanticDocument'), ref('SemanticReference')]}, 'SemanticAssessment': assessment, 'PayloadSemanticProfile': {'oneOf': [ref('SemanticProfile'), payload_wrapper]}, 'SemanticObject': semantics, 'Semantics': {'oneOf': [ref('SemanticObject'), ref('SemanticReference')]}, 'SemanticAccessReference': reference, 'SemanticAccessBinding': {'oneOf': [ref('SemanticAccessReference'), bindings]}})
+# Contract scopes and FLUID extend the existing 4.2 Contract profile.
+contract = base['$defs']['Contract']
+contract['description'] = 'A contract profile, provided by reference, URL or inline content.'
+contract['properties']['id']['description'] = 'Identifier of the contract instance.'
+contract['properties']['type']['description'] = 'Specification used to describe the contract.'
+contract['properties']['type']['enum'] = ['ODCS', 'DCS', 'FLUID']
+contract['properties']['scope'] = {'type': 'string', 'enum': ['data', 'product'], 'description': 'Primary focus of the contract in this product: data or product. An omitted scope is unspecified.'}
+contract['properties']['contractVersion']['description'] = 'Version of the contract specification named by type, not the version of the contract instance.'
+contract['properties']['contractURL']['description'] = 'URL identifying the contract document or its entry in a contract management system.'
+contract['properties']['spec']['description'] = 'Inline contract content, according to the specification named by type.'
+base['$defs']['DataAccessItem']['properties']['contract']['description'] = 'Optional reference to a named contract profile associated with this access interface.'
+base['$defs']['ContractReference']['description'] = 'Reference from a Data Access profile to a named contract profile.'
 base['properties']['version']['examples'] = ['4.3']
 base['properties']['product']['properties']['semantics'] = ref('Semantics')
 base['$defs']['DataAccessItem']['properties']['semantics'] = ref('SemanticAccessBinding')

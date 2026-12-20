@@ -1,0 +1,57 @@
+# Contracts
+
+> **ODPS 4.3 development proposal.** Normative terms such as MUST and MAY describe the proposed behavior, not an approved or published requirement.
+
+## Purpose
+
+The optional `product.contract` section identifies contracts associated with a data product. A contract may focus on the data offered for consumption or on the product more broadly. FLUID describes a product using a contract that can include exposed data, builds, orchestration and governance; ODCS and DCS are existing supported contract types. A product MAY identify contracts of different types and scopes. Recognizing FLUID as a type identifies the format; it does not endorse an implementation, require its use, or establish membership in the ODPS family.
+
+`scope` describes a contract's **primary focus in this product**, not an exclusive boundary. A product-focused contract may include data rules. A data-focused contract may include information beyond the data schema. Scope does not determine legal effect, ownership, priority or the contract specification; those remain separate decisions.
+
+## Contract profiles
+
+`product.contract` remains an optional collection of named contract profiles or a reference to an external profile package. An inline collection MUST contain `default`; additional profiles MAY use publisher-defined names. The required `default` identifies the default profile; it does not, by itself, make that contract override the other profiles or state that it governs every interface. `default` MAY have either scope or an unspecified scope.
+
+| Property | Type | Proposed meaning |
+|---|---|---|
+| `scope` | string | OPTIONAL primary focus: `data` or `product`. Omission means unspecified; do not infer a value from `type` or profile name. |
+| `type` | string | OPTIONAL specification used for the contract: `ODCS`, `DCS`, or `FLUID`. Scope and type are independent. |
+| `id` | string | OPTIONAL identifier of the contract instance. Its identifier and uniqueness conventions are defined by its publisher or contract specification. |
+| `contractVersion` | string | OPTIONAL version of the specification identified by `type`, not the product version or the contract instance revision. Quote version strings in YAML. |
+| `contractURL` | URI | OPTIONAL URL identifying the contract document or a contract-management entry. A management URL does not necessarily identify immutable document bytes. |
+| `spec` | object | OPTIONAL inline contract content. Its interpretation is determined by the selected contract specification. |
+| `$ref` | URI reference | OPTIONAL reference to an individual ODPS Contract profile. It is not automatically a reference to an arbitrary raw FLUID or ODCS document. |
+
+The existing Contract object permits the fields above without requiring `type` or `scope`, and remains closed to unspecified properties. This proposal does not introduce a new requirement for existing profiles. When `scope` is present, it MUST be exactly `data` or `product`. A consumer MUST treat an absent scope as unspecified, not as `data`, and MUST NOT infer scope from the contract type. A `scope` assertion is supplied by the publisher; schema validation alone does not verify it.
+
+For a contract with both data and product concerns, the publisher chooses the primary focus in this ODPS context; neither value prevents the contract from covering the other concern. If no primary focus can be chosen, omit `scope`. A contract's scope is independent of its `type`: do not assume every FLUID contract is product-scoped or every ODCS or DCS contract is data-scoped.
+
+`contractURL` and `spec` retain their existing purposes. This proposal does not impose precedence or an exclusivity constraint when both are supplied. A portable publication should state how they relate and how to identify the authoritative revision. No checksum, immutable snapshot or retrieval protocol is introduced here. Do not include credentials or sensitive implementation details in a public document or an inline contract.
+
+## Data Access bindings
+
+A Data Access profile MAY use its existing reference-only `contract` object to identify one named Contract profile. Several access profiles MAY reference the same Contract profile. For example, `#/product/contract/ordersData` can identify a data-focused ODCS contract for an orders interface, while a separate product-focused FLUID profile describes the product.
+
+A reference is not restricted by `scope` or `type`: a Data Access profile MAY reference a product-scoped contract when that contract is the one the publisher wishes to associate with that interface. The reference expresses an association; it does not assert which parts of a multi-exposure FLUID document apply, validate the content, or prove compliance. A single Data Access profile currently has one such `contract` reference, not a list. This proposal does not define multiple contract bindings, an exposure selector, or a machine-readable relationship between FLUID and an ODCS document.
+
+See [FLUID as default](examples/fluid-and-odcs.yaml) and [ODCS as default](examples/odcs-and-fluid.yaml). Example URLs are placeholders. A profile's `contractURL` locates the contract or its management record; a Data Access `$ref` points to the ODPS profile, not directly to the contract URL. JSON Pointer escaping, document-relative references, external profile packages and default-profile requirements retain the existing ODPS 4.2 rules.
+
+## Consistency and interpretation
+
+ODPS does not assign priority between overlapping contracts. Publishers should specify whether an ODCS document is generated from FLUID or maintained separately, which versions apply, how discrepancies are resolved, and who is responsible. Merely listing both profiles does not state that they agree, that one is derived from the other, or that either is legally binding.
+
+An implementation MAY perform additional type-specific validation and consistency checks, but MUST distinguish those results from basic ODPS schema validation. In particular, ODPS structural validation does not resolve remote URLs or verify FLUID `exposeId` mappings, generated artifacts, deployment, execution, or contract compliance. Consumers should report checks they did not perform rather than report success for them.
+
+## Compatibility and adoption
+
+Adding optional `scope` and the `FLUID` type widens the inline Contract schema and does not invalidate a 4.2-valid contract profile. Existing documents need no scope migration. A 4.2 validator that checks `type` or rejects unknown Contract properties will reject the new values, so producers must select the appropriate schema and version; a 4.3 document is not necessarily 4.2-valid. Other portions of a document still need to satisfy their respective schema and reference rules.
+
+`FLUID` is the current type identifier in this proposal. A future name or governance change requires a separate decision defining compatibility, aliases and any migration; no future name or equivalence is assumed. Origin, attribution, governance and participation are matters for the contributors and the TSC to agree, not consequences of adding a type.
+
+## Decisions for review
+
+1. Confirm `scope` and its values as a description of primary focus, including the handling of omitted and mixed-focus cases.
+2. Confirm the addition of `FLUID` as a contract type and its specification-version semantics.
+3. Decide whether a single Data Access contract reference is sufficient when both product and data contracts apply.
+4. Consider a separate proposal for explicit FLUID exposure mappings, derivation between contracts, and immutable build references. These are not specified by this change.
+5. Reconcile the draft with the current ODPS 4.3 semantics work and obtain the normal TSC review before release.

@@ -4,6 +4,10 @@
 
 Status: **unreleased development draft**. ODPS 4.2 under `source/` remains authoritative for that release. This isolated directory is the working location until the project promotes the draft into its 4.3 release branch and publishing workflow. The 4.3 schema URL in examples is deliberately illustrative, not a published endpoint. No release or deployment is implied.
 
+## Contract profiles
+
+This development draft also proposes `FLUID` as a contract type and an optional `scope` of `data` or `product` for named Contract profiles. [Contracts](contracts.md) defines their proposed behavior, compatibility and open questions. Examples show [FLUID as the default](examples/fluid-and-odcs.yaml) and [ODCS as the default](examples/odcs-and-fluid.yaml). The proposal does not declare FLUID part of the ODPS family, define artifact checksums or prove that contracts agree.
+
 ## Purpose and scope
 
 **Data Semantics** is a top-level product component, alongside Data Access and Data SLA. `product.semantics` optionally identifies semantic descriptions of the product and its payloads. Each inline description contains a format identifier; optional `spec` contains the semantic document as text. A description without `spec` supplies metadata without semantic content. A standalone `$ref` can instead point to a semantic document or a complete ODPS profile. The format is one of the media types listed in the development specification and enforced by the schema. Optional `version` identifies the semantic document, not the product, vocabulary or source system. Neither syntax validity nor a source reference proves semantic correctness, review or approval.

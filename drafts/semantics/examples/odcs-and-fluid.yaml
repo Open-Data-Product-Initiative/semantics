@@ -1,0 +1,27 @@
+# ODCS as the default and FLUID as a separate named profile.
+schema: https://opendataproducts.org/v4.3/schema/odps.yaml
+version: "4.3"
+product:
+  details:
+    en:
+      name: Orders
+      productID: orders
+      visibility: private
+      status: production
+      type: dataset
+  contract:
+    default:
+      scope: data
+      type: ODCS
+      contractVersion: "3.1.0"
+      contractURL: https://example.org/contracts/orders.odcs.yaml
+    delivery:
+      scope: product
+      type: FLUID
+      contractVersion: "0.7.7"
+      contractURL: https://example.org/contracts/orders.fluid.yaml
+  dataAccess:
+    default:
+      outputPortType: SQL
+      contract:
+        $ref: '#/product/contract/default'

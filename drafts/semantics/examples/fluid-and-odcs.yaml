@@ -1,0 +1,31 @@
+# Illustrative ODPS 4.3 development document; example.org URLs are placeholders.
+schema: https://opendataproducts.org/v4.3/schema/odps.yaml
+version: "4.3"
+product:
+  details:
+    en:
+      name: Nested commerce events
+      productID: commerce.nested-events
+      visibility: private
+      status: production
+      type: dataset
+  contract:
+    default:
+      id: commerce.nested-events
+      scope: product
+      type: FLUID
+      contractVersion: "0.7.7"
+      contractURL: https://example.org/contracts/nested-events.fluid.yaml
+    ordersData:
+      id: commerce.nested-events.orders
+      scope: data
+      type: ODCS
+      contractVersion: "3.1.0"
+      contractURL: https://example.org/contracts/orders.odcs.yaml
+  dataAccess:
+    default:
+      name:
+        en: Orders table
+      outputPortType: SQL
+      contract:
+        $ref: '#/product/contract/ordersData'

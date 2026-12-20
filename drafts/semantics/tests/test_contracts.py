@@ -1,0 +1,93 @@
+import copy
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import jsonschema
+import yaml
+
+HERE = Path(__file__).resolve().parents[1]
+ROOT = HERE.parents[1]
+
+
+class ContractsDraftTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schema = json.loads((HERE / 'schema/odps.json').read_text())
+        cls.baseline = json.loads((ROOT / 'source/schema/odps.json').read_text())
+        cls.validator = jsonschema.Draft202012Validator(cls.schema, format_checker=jsonschema.FormatChecker())
+        cls.example = yaml.safe_load((HERE / 'examples/fluid-and-odcs.yaml').read_text())
+
+    def test_schema_and_yaml_representation(self):
+        jsonschema.Draft202012Validator.check_schema(self.schema)
+        self.assertEqual(self.schema, yaml.safe_load((HERE / 'schema/odps.yaml').read_text()))
+
+    def test_examples_and_data_access_binding(self):
+        for path in (HERE / 'examples/fluid-and-odcs.yaml', HERE / 'examples/odcs-and-fluid.yaml'):
+            with self.subTest(path=path.name):
+                doc = yaml.safe_load(path.read_text())
+                self.validator.validate(doc)
+                pointer = doc['product']['dataAccess']['default']['contract']['$ref']
+                self.assertTrue(pointer.startswith('#/product/contract/'))
+                name = pointer.removeprefix('#/product/contract/').replace('~1', '/').replace('~0', '~')
+                self.assertIn(name, doc['product']['contract'])
+
+    def test_existing_42_contract_profiles_remain_valid(self):
+        for name in ('valid-contract-access-target.yml', 'v4.2-migrated-contract.yml'):
+            with self.subTest(name=name):
+                doc = yaml.safe_load((ROOT / 'tests/fixtures/schema-conformance' / name).read_text())
+                self.validator.validate(doc)
+
+    def test_scope_is_optional_and_not_implied_by_type(self):
+        doc = copy.deepcopy(self.example)
+        del doc['product']['contract']['default']['scope']
+        doc['product']['contract']['ordersData']['scope'] = 'product'
+        self.validator.validate(doc)
+
+    def test_invalid_scope_type_and_extra_property_are_rejected(self):
+        for key, value in [('scope', 'dataAccess'), ('type', 'unknown'), ('scpoe', 'data')]:
+            with self.subTest(key=key):
+                doc = copy.deepcopy(self.example)
+                doc['product']['contract']['default'][key] = value
+                self.assertFalse(self.validator.is_valid(doc))
+
+    def test_default_and_reference_object_rules_are_preserved(self):
+        doc = copy.deepcopy(self.example)
+        del doc['product']['contract']['default']
+        self.assertFalse(self.validator.is_valid(doc))
+        doc = copy.deepcopy(self.example)
+        doc['product']['dataAccess']['default']['contract']['scope'] = 'data'
+        self.assertFalse(self.validator.is_valid(doc))
+
+    def test_semantics_remains_available(self):
+        self.assertIn('semantics', self.schema['properties']['product']['properties'])
+        self.assertIn('semantics', self.schema['$defs']['DataAccessItem']['properties'])
+        self.assertIn('SemanticObject', self.schema['$defs'])
+
+    def test_site_stages_contract_spec_and_examples(self):
+        with tempfile.TemporaryDirectory() as temp:
+            staged = Path(temp)
+            shutil.copytree(ROOT / 'source', staged / 'source')
+            shutil.copytree(HERE, staged / 'drafts/semantics')
+            subprocess.run([sys.executable, str(staged / 'drafts/semantics/prepare_site.py')], check=True)
+            page = (staged / 'source/includes/_datacontract.md').read_text()
+            self.assertIn('FLUID', page)
+            self.assertIn('scope', page)
+            self.assertIn('semantics-examples/fluid-and-odcs.yaml', page)
+            self.assertTrue((staged / 'source/semantics-examples/fluid-and-odcs.yaml').is_file())
+            self.assertIn('Contract profile', (staged / 'source/includes/_dataaccess.md').read_text())
+
+    def test_contract_schema_keeps_existing_profile_fields(self):
+        old = self.baseline['$defs']['Contract']['properties']
+        new = self.schema['$defs']['Contract']['properties']
+        self.assertTrue(set(old).issubset(new))
+        self.assertEqual(new['type']['enum'], ['ODCS', 'DCS', 'FLUID'])
+        self.assertEqual(new['scope']['enum'], ['data', 'product'])
+
+
+if __name__ == '__main__':
+    unittest.main()
