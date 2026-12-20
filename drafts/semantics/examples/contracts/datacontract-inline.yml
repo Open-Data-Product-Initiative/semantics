@@ -1,0 +1,23 @@
+schema: https://opendataproducts.org/v4.3/schema/odps.yaml
+version: "4.3"
+product:
+  contract:
+    default:
+      id: CONTRACT-001
+      type: DCS
+      version: 0.9.3
+      spec:
+        id: urn:datacontract:orders-latest
+        info:
+          title: Orders Latest
+          version: 1.0.0
+  details:
+    en:
+      name: Inline contract example
+      productID: inline-contract-example
+      valueProposition: Shows inline contract content in a reusable profile.
+      description: Focused ODPS 4.3 inline Data Contract example.
+      visibility: internal
+      status: draft
+      type: dataset
+      productVersion: 1.0.0

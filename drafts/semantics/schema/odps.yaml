@@ -226,9 +226,6 @@ $defs:
         - ODCS
         - DCS
         - FLUID
-      contractVersion:
-        type: string
-        description: Legacy alias for version, retained for ODPS 4.2 compatibility; do not use both.
       contractURL:
         type: string
         format: uri
@@ -299,10 +296,6 @@ $defs:
           checksum:
             minLength: 128
             maxLength: 128
-    - not:
-        required:
-        - version
-        - contractVersion
   ContractProfilePackageReference:
     type: object
     description: References an external package containing named data contract profiles. The referenced package must contain

@@ -37,11 +37,25 @@ class ContractsDraftTests(unittest.TestCase):
                 name = pointer.removeprefix('#/product/contract/').replace('~1', '/').replace('~0', '~')
                 self.assertIn(name, doc['product']['contract'])
 
-    def test_existing_42_contract_profiles_remain_valid(self):
-        for name in ('valid-contract-access-target.yml', 'v4.2-migrated-contract.yml'):
-            with self.subTest(name=name):
-                doc = yaml.safe_load((ROOT / 'tests/fixtures/schema-conformance' / name).read_text())
-                self.validator.validate(doc)
+    def test_42_profiles_require_version_migration_when_present(self):
+        doc = yaml.safe_load((ROOT / 'tests/fixtures/schema-conformance/v4.2-migrated-contract.yml').read_text())
+        self.assertFalse(self.validator.is_valid(doc))
+        profile = doc['product']['contract']['default']
+        profile['version'] = profile.pop('contractVersion')
+        doc['version'] = '4.3'
+        self.validator.validate(doc)
+
+    def test_complete_contract_examples_validate(self):
+        for path in sorted((HERE / 'examples/contracts').glob('*.yml')):
+            with self.subTest(path=path.name):
+                example = yaml.safe_load(path.read_text())
+                if 'product' in example:
+                    self.validator.validate(example)
+                else:
+                    doc = copy.deepcopy(self.example)
+                    doc['product']['contract'] = example
+                    doc['product'].pop('dataAccess', None)
+                    self.validator.validate(doc)
 
     def test_scope_is_optional_and_not_implied_by_type(self):
         doc = copy.deepcopy(self.example)
@@ -81,15 +95,13 @@ class ContractsDraftTests(unittest.TestCase):
         del doc['product']['contract']['default']['checksum']
         self.validator.validate(doc)
 
-    def test_contract_version_and_legacy_alias_are_exclusive(self):
+    def test_only_version_is_accepted(self):
         doc = copy.deepcopy(self.example)
         profile = doc['product']['contract']['default']
         self.assertEqual(profile['version'], '0.7.7')
         self.validator.validate(doc)
-        profile['contractVersion'] = profile['version']
+        profile['contractVersion'] = profile.pop('version')
         self.assertFalse(self.validator.is_valid(doc))
-        del profile['version']
-        self.validator.validate(doc)
 
     def test_default_and_reference_object_rules_are_preserved(self):
         doc = copy.deepcopy(self.example)
@@ -128,14 +140,15 @@ class ContractsDraftTests(unittest.TestCase):
 
             self.assertIn('semantics-examples/fluid-and-odcs.yaml', page)
             self.assertTrue((staged / 'source/semantics-examples/fluid-and-odcs.yaml').is_file())
-            self.assertIn('(examples/DataContract/contract-profiles.yml)', page)
-            self.assertTrue((staged / 'source/examples/DataContract/contract-profiles.yml').is_file())
+            self.assertIn('(semantics-examples/contracts/contract-profiles.yml)', page)
+            self.assertTrue((staged / 'source/semantics-examples/contracts/contract-profiles.yml').is_file())
             self.assertIn('Contract profile', (staged / 'source/includes/_dataaccess.md').read_text())
 
     def test_contract_schema_keeps_existing_profile_fields(self):
         old = self.baseline['$defs']['Contract']['properties']
         new = self.schema['$defs']['Contract']['properties']
-        self.assertTrue(set(old).issubset(new))
+        self.assertEqual(set(old) - set(new), {'contractVersion'})
+        self.assertIn('version', new)
         self.assertEqual(new['type']['enum'], ['ODCS', 'DCS', 'FLUID'])
         self.assertEqual(new['scope']['enum'], ['data', 'product'])
 

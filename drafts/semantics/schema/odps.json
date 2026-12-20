@@ -283,10 +283,6 @@
                         "FLUID"
                     ]
                 },
-                "contractVersion": {
-                    "type": "string",
-                    "description": "Legacy alias for version, retained for ODPS 4.2 compatibility; do not use both."
-                },
                 "contractURL": {
                     "type": "string",
                     "format": "uri",
@@ -394,14 +390,6 @@
                                 "maxLength": 128
                             }
                         }
-                    }
-                },
-                {
-                    "not": {
-                        "required": [
-                            "version",
-                            "contractVersion"
-                        ]
                     }
                 }
             ]

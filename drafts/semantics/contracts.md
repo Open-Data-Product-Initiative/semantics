@@ -87,7 +87,6 @@ product:
 | `type` | string | OPTIONAL specification used for the contract: `ODCS`, `DCS`, or `FLUID`. Scope and type are independent. |
 | `id` | string | OPTIONAL identifier of the contract instance. Its identifier and uniqueness conventions are defined by its publisher or contract specification. |
 | `version` | string | OPTIONAL version of the specification identified by `type`, not the product version or the contract instance revision. Quote version strings in YAML. |
-| `contractVersion` | string | OPTIONAL legacy alias of `version` for ODPS 4.2 compatibility. A profile MUST NOT contain both. |
 | `contractURL` | URI | OPTIONAL URL identifying the contract document or a contract-management entry. A management URL does not necessarily identify immutable document bytes. |
 | `spec` | object | OPTIONAL inline contract content. Its interpretation is determined by the selected contract specification. |
 | `hashType` | string | OPTIONAL digest algorithm: `SHA-256`, `SHA-384` or `SHA-512`. Requires `checksum` and `contractURL`. |
@@ -96,7 +95,7 @@ product:
 
 The existing Contract object permits the fields above without requiring `type` or `scope`, and remains closed to unspecified properties. This proposal does not introduce a new requirement for existing profiles. When `scope` is present, it MUST be exactly `data` or `product`. A consumer MUST treat an absent scope as unspecified, not as `data`, and MUST NOT infer scope from the contract type. A `scope` assertion is supplied by the publisher; schema validation alone does not verify it.
 
-For new ODPS 4.3 profiles use `version` to state the version of the contract specification named by `type`. Existing `contractVersion` remains valid as a legacy alias. A profile MUST NOT contain both properties; if migrating an existing profile, rename `contractVersion` to `version` without changing its value. This is the specification version, not the revision of the individual contract or product.
+Use `version` to state the version of the contract specification named by `type`. This is the specification version, not the revision of the individual contract or product.
 
 For a contract with both data and product concerns, the publisher chooses the primary focus in this ODPS context; neither value prevents the contract from covering the other concern. If no primary focus can be chosen, omit `scope`. A contract's scope is independent of its `type`: do not assume every FLUID contract is product-scoped or every ODCS or DCS contract is data-scoped.
 
@@ -116,7 +115,7 @@ A Data Access profile MAY use its existing reference-only `contract` object to i
 
 A reference is not restricted by `scope` or `type`: a Data Access profile MAY reference a product-scoped contract when that contract is the one the publisher wishes to associate with that interface. The reference expresses an association; it does not assert which parts of a multi-exposure FLUID document apply, validate the content, or prove compliance. A single Data Access profile currently has one such `contract` reference, not a list. This proposal does not define multiple contract bindings, an exposure selector, or a machine-readable relationship between FLUID and an ODCS document.
 
-See complete examples of [FLUID as default](examples/fluid-and-odcs.yaml) and [ODCS as default](examples/odcs-and-fluid.yaml). The existing examples cover [named profiles](../../source/examples/DataContract/contract-profiles.yml), [Data Access bindings](../../source/examples/DataContract/contract-access-reference.yml), [an external individual profile](../../source/examples/DataContract/contract-external-profile.yml), [inline contract content](../../source/examples/DataContract/datacontract-inline.yml), and [an external profile package](../../source/examples/DataContract/contract-profiles-package.yml). Example URLs are placeholders. A profile's `contractURL` locates the contract or its management record; a Data Access `$ref` points to the ODPS profile, not directly to the contract URL. JSON Pointer escaping, document-relative references, external profile packages and default-profile requirements retain the existing ODPS 4.2 rules.
+See complete examples of [FLUID as default](examples/fluid-and-odcs.yaml) and [ODCS as default](examples/odcs-and-fluid.yaml). The existing examples cover [named profiles](examples/contracts/contract-profiles.yml), [Data Access bindings](examples/contracts/contract-access-reference.yml), [an external individual profile](examples/contracts/contract-external-profile.yml), [inline contract content](examples/contracts/datacontract-inline.yml), and [an external profile package](examples/contracts/contract-profiles-package.yml). Example URLs are placeholders. A profile's `contractURL` locates the contract or its management record; a Data Access `$ref` points to the ODPS profile, not directly to the contract URL. JSON Pointer escaping, document-relative references, external profile packages and default-profile requirements retain the existing ODPS 4.2 rules.
 
 ## Consistency and interpretation
 
@@ -126,14 +125,14 @@ An implementation MAY perform additional type-specific validation and consistenc
 
 ## Compatibility and adoption
 
-Adding optional `scope`, `version`, `hashType`/`checksum` and the `FLUID` type widens the inline Contract schema and does not invalidate a 4.2-valid contract profile. Existing documents need no scope or version migration; `contractVersion` remains accepted. A 4.2 validator that checks `type` or rejects unknown Contract properties will reject the new values, so producers must select the appropriate schema and version; a 4.3 document is not necessarily 4.2-valid. Other portions of a document still need to satisfy their respective schema and reference rules.
+ODPS 4.3 uses `version` in each Contract profile. This is a breaking change for ODPS 4.2 profiles using `contractVersion`: migrate them by renaming that property to `version` without changing its value. Apply the same change within external Contract profiles and profile packages. A 4.2 validator will not accept the new 4.3 property or necessarily accept the new type and scope; select the appropriate schema for the document version. No migration is needed for profiles that omit the version property.
 
 `FLUID` is the current type identifier in this proposal. A future name or governance change requires a separate decision defining compatibility, aliases and any migration; no future name or equivalence is assumed. Origin, attribution, governance and participation are matters for the contributors and the TSC to agree, not consequences of adding a type.
 
 ## Decisions for review
 
 1. Confirm `scope` and its values as a description of primary focus, including the handling of omitted and mixed-focus cases.
-2. Confirm `version` as the contract specification version and `contractVersion` as a compatibility alias, and confirm the addition of `FLUID` as a contract type.
+2. Confirm `version` as the contract specification version and the addition of `FLUID` as a contract type.
 3. Decide whether a single Data Access contract reference is sufficient when both product and data contracts apply.
 4. Consider a separate proposal for explicit FLUID exposure mappings, derivation between contracts, and build artifact references. Contract integrity metadata does not identify a separate build.
 5. Reconcile the draft with the current ODPS 4.3 semantics work and obtain the normal TSC review before release.

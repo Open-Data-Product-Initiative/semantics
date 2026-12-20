@@ -1,0 +1,19 @@
+schema: https://opendataproducts.org/v4.3/schema/odps.yaml
+version: "4.3"
+product:
+  contract:
+    default:
+      id: CONTRACT-001
+      type: ODCS
+      version: 2.2.2
+      contractURL: https://example.org/contracts/default
+  details:
+    en:
+      name: Contract URL example
+      productID: contract-url-example
+      valueProposition: Shows a contract profile linked to a contract service.
+      description: Focused ODPS 4.3 Data Contract URL example.
+      visibility: public
+      status: production
+      type: dataset
+      productVersion: 1.0.0
