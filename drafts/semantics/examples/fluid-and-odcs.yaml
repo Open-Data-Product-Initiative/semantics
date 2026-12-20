@@ -16,6 +16,9 @@ product:
       type: FLUID
       contractVersion: "0.7.7"
       contractURL: https://example.org/contracts/nested-events.fluid.yaml
+      # Synthetic illustration only; not a digest of the placeholder URL.
+      hashType: SHA-256
+      checksum: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
     ordersData:
       id: commerce.nested-events.orders
       scope: data

@@ -36,6 +36,16 @@ contract['properties']['scope'] = {'type': 'string', 'enum': ['data', 'product']
 contract['properties']['contractVersion']['description'] = 'Version of the contract specification named by type, not the version of the contract instance.'
 contract['properties']['contractURL']['description'] = 'URL identifying the contract document or its entry in a contract management system.'
 contract['properties']['spec']['description'] = 'Inline contract content, according to the specification named by type.'
+# Integrity metadata identifies the exact representation retrieved at contractURL.
+contract['properties']['hashType'] = {'type': 'string', 'enum': ['SHA-256', 'SHA-384', 'SHA-512'], 'description': 'Hash algorithm used for the bytes of the contract artifact at contractURL.'}
+contract['properties']['checksum'] = {'type': 'string', 'pattern': '^[0-9a-fA-F]+$', 'description': 'Full hexadecimal digest of the contract artifact at contractURL.'}
+contract['dependentRequired'] = {'hashType': ['checksum', 'contractURL'], 'checksum': ['hashType', 'contractURL']}
+contract['allOf'] = [
+    {'if': {'properties': {'hashType': {'const': algorithm}}, 'required': ['hashType']},
+     'then': {'properties': {'checksum': {'minLength': length, 'maxLength': length}}}}
+    for algorithm, length in [('SHA-256', 64), ('SHA-384', 96), ('SHA-512', 128)]
+]
+
 base['$defs']['DataAccessItem']['properties']['contract']['description'] = 'Optional reference to a named contract profile associated with this access interface.'
 base['$defs']['ContractReference']['description'] = 'Reference from a Data Access profile to a named contract profile.'
 base['properties']['version']['examples'] = ['4.3']

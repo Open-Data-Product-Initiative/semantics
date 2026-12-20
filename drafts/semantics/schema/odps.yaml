@@ -242,8 +242,60 @@ $defs:
         - data
         - product
         description: 'Primary focus of the contract in this product: data or product. An omitted scope is unspecified.'
+      hashType:
+        type: string
+        enum:
+        - SHA-256
+        - SHA-384
+        - SHA-512
+        description: Hash algorithm used for the bytes of the contract artifact at contractURL.
+      checksum:
+        type: string
+        pattern: ^[0-9a-fA-F]+$
+        description: Full hexadecimal digest of the contract artifact at contractURL.
     minProperties: 1
     additionalProperties: false
+    dependentRequired:
+      hashType:
+      - checksum
+      - contractURL
+      checksum:
+      - hashType
+      - contractURL
+    allOf:
+    - if:
+        properties:
+          hashType:
+            const: SHA-256
+        required:
+        - hashType
+      then:
+        properties:
+          checksum:
+            minLength: 64
+            maxLength: 64
+    - if:
+        properties:
+          hashType:
+            const: SHA-384
+        required:
+        - hashType
+      then:
+        properties:
+          checksum:
+            minLength: 96
+            maxLength: 96
+    - if:
+        properties:
+          hashType:
+            const: SHA-512
+        required:
+        - hashType
+      then:
+        properties:
+          checksum:
+            minLength: 128
+            maxLength: 128
   ContractProfilePackageReference:
     type: object
     description: References an external package containing named data contract profiles. The referenced package must contain

@@ -20,13 +20,23 @@ The optional `product.contract` section identifies contracts associated with a d
 | `contractVersion` | string | OPTIONAL version of the specification identified by `type`, not the product version or the contract instance revision. Quote version strings in YAML. |
 | `contractURL` | URI | OPTIONAL URL identifying the contract document or a contract-management entry. A management URL does not necessarily identify immutable document bytes. |
 | `spec` | object | OPTIONAL inline contract content. Its interpretation is determined by the selected contract specification. |
+| `hashType` | string | OPTIONAL digest algorithm: `SHA-256`, `SHA-384` or `SHA-512`. Requires `checksum` and `contractURL`. |
+| `checksum` | string | OPTIONAL full hexadecimal digest of the contract artifact identified by `contractURL`. Requires `hashType` and `contractURL`. |
 | `$ref` | URI reference | OPTIONAL reference to an individual ODPS Contract profile. It is not automatically a reference to an arbitrary raw FLUID or ODCS document. |
 
 The existing Contract object permits the fields above without requiring `type` or `scope`, and remains closed to unspecified properties. This proposal does not introduce a new requirement for existing profiles. When `scope` is present, it MUST be exactly `data` or `product`. A consumer MUST treat an absent scope as unspecified, not as `data`, and MUST NOT infer scope from the contract type. A `scope` assertion is supplied by the publisher; schema validation alone does not verify it.
 
 For a contract with both data and product concerns, the publisher chooses the primary focus in this ODPS context; neither value prevents the contract from covering the other concern. If no primary focus can be chosen, omit `scope`. A contract's scope is independent of its `type`: do not assume every FLUID contract is product-scoped or every ODCS or DCS contract is data-scoped.
 
-`contractURL` and `spec` retain their existing purposes. This proposal does not impose precedence or an exclusivity constraint when both are supplied. A portable publication should state how they relate and how to identify the authoritative revision. No checksum, immutable snapshot or retrieval protocol is introduced here. Do not include credentials or sensitive implementation details in a public document or an inline contract.
+`contractURL` and `spec` retain their existing purposes. This proposal does not impose precedence or an exclusivity constraint when both are supplied. A portable publication should state how they relate and how to identify the authoritative revision. Do not include credentials or sensitive implementation details in a public document or an inline contract.
+
+## Optional contract integrity metadata
+
+A profile MAY provide `hashType` and `checksum` to identify the exact contract artifact at `contractURL`. The fields are optional as a pair: when either is present, both and `contractURL` MUST be present. `hashType` MUST be `SHA-256`, `SHA-384` or `SHA-512`; `checksum` MUST be the full hexadecimal digest (64, 96 or 128 hexadecimal characters respectively). Uppercase and lowercase hexadecimal are equivalent. This does not imply that an algorithm is verified merely because its identifier and digest have valid syntax.
+
+When integrity metadata is present, `contractURL` MUST resolve to the specific downloadable artifact being identified, not merely a management page or mutable representation chosen through content negotiation. The digest covers the artifact's exact downloaded bytes after HTTP content decoding, before parsing or unpacking; no YAML, JSON or line-ending normalization is performed. For an archive it covers the archive bytes as a whole. Referenced external files are not covered unless included in that archive. If a URL cannot serve a stable artifact, omit the pair or use a stable artifact URL. A `spec` embedded inline is not covered by this pair; this proposal does not define canonical serialization of inline content. A profile's `$ref` resolves an ODPS Contract profile and is not the artifact hashed by these properties.
+
+The pair describes an expected artifact. An implementation that checks it retrieves the specified artifact, applies the named algorithm to those bytes and compares the entire digest; it reports a match, mismatch, or a check that could not be performed. Ordinary ODPS schema validation checks field syntax and dependencies only; it does not retrieve or hash artifacts. A checksum does not establish the source's authenticity, prove that a contract was deployed or executed, or identify a separate build file. If a FLUID contract and a build artifact are different files, this contract checksum identifies the contract artifact only. A separate build reference remains future work.
 
 ## Data Access bindings
 
@@ -44,7 +54,7 @@ An implementation MAY perform additional type-specific validation and consistenc
 
 ## Compatibility and adoption
 
-Adding optional `scope` and the `FLUID` type widens the inline Contract schema and does not invalidate a 4.2-valid contract profile. Existing documents need no scope migration. A 4.2 validator that checks `type` or rejects unknown Contract properties will reject the new values, so producers must select the appropriate schema and version; a 4.3 document is not necessarily 4.2-valid. Other portions of a document still need to satisfy their respective schema and reference rules.
+Adding optional `scope`, `hashType`/`checksum` and the `FLUID` type widens the inline Contract schema and does not invalidate a 4.2-valid contract profile. Existing documents need no scope migration. A 4.2 validator that checks `type` or rejects unknown Contract properties will reject the new values, so producers must select the appropriate schema and version; a 4.3 document is not necessarily 4.2-valid. Other portions of a document still need to satisfy their respective schema and reference rules.
 
 `FLUID` is the current type identifier in this proposal. A future name or governance change requires a separate decision defining compatibility, aliases and any migration; no future name or equivalence is assumed. Origin, attribution, governance and participation are matters for the contributors and the TSC to agree, not consequences of adding a type.
 
@@ -53,5 +63,5 @@ Adding optional `scope` and the `FLUID` type widens the inline Contract schema a
 1. Confirm `scope` and its values as a description of primary focus, including the handling of omitted and mixed-focus cases.
 2. Confirm the addition of `FLUID` as a contract type and its specification-version semantics.
 3. Decide whether a single Data Access contract reference is sufficient when both product and data contracts apply.
-4. Consider a separate proposal for explicit FLUID exposure mappings, derivation between contracts, and immutable build references. These are not specified by this change.
+4. Consider a separate proposal for explicit FLUID exposure mappings, derivation between contracts, and build artifact references. Contract integrity metadata does not identify a separate build.
 5. Reconcile the draft with the current ODPS 4.3 semantics work and obtain the normal TSC review before release.

@@ -55,6 +55,31 @@ class ContractsDraftTests(unittest.TestCase):
                 doc['product']['contract']['default'][key] = value
                 self.assertFalse(self.validator.is_valid(doc))
 
+    def test_checksum_pair_requires_artifact_url_and_matching_digest_length(self):
+        for algorithm, digits in [('SHA-256', 64), ('SHA-384', 96), ('SHA-512', 128)]:
+            doc = copy.deepcopy(self.example)
+            target = doc['product']['contract']['default']
+            target['hashType'] = algorithm
+            target['checksum'] = 'a' * digits
+            with self.subTest(algorithm=algorithm):
+                self.validator.validate(doc)
+                target['checksum'] = 'a' * (digits - 1)
+                self.assertFalse(self.validator.is_valid(doc))
+                target['checksum'] = 'g' * digits
+                self.assertFalse(self.validator.is_valid(doc))
+        for missing in ('hashType', 'checksum', 'contractURL'):
+            doc = copy.deepcopy(self.example)
+            del doc['product']['contract']['default'][missing]
+            with self.subTest(missing=missing):
+                self.assertFalse(self.validator.is_valid(doc))
+        doc = copy.deepcopy(self.example)
+        doc['product']['contract']['default']['hashType'] = 'MD5'
+        self.assertFalse(self.validator.is_valid(doc))
+        doc = copy.deepcopy(self.example)
+        del doc['product']['contract']['default']['hashType']
+        del doc['product']['contract']['default']['checksum']
+        self.validator.validate(doc)
+
     def test_default_and_reference_object_rules_are_preserved(self):
         doc = copy.deepcopy(self.example)
         del doc['product']['contract']['default']

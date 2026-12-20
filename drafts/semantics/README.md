@@ -6,7 +6,7 @@ Status: **unreleased development draft**. ODPS 4.2 under `source/` remains autho
 
 ## Contract profiles
 
-This development draft also proposes `FLUID` as a contract type and an optional `scope` of `data` or `product` for named Contract profiles. [Contracts](contracts.md) defines their proposed behavior, compatibility and open questions. Examples show [FLUID as the default](examples/fluid-and-odcs.yaml) and [ODCS as the default](examples/odcs-and-fluid.yaml). The proposal does not declare FLUID part of the ODPS family, define artifact checksums or prove that contracts agree.
+This development draft also proposes `FLUID` as a contract type, an optional `scope` of `data` or `product`, and optional paired `hashType`/`checksum` integrity metadata for named Contract profiles. [Contracts](contracts.md) defines their proposed behavior, compatibility and open questions. Examples show [FLUID as the default](examples/fluid-and-odcs.yaml) and [ODCS as the default](examples/odcs-and-fluid.yaml). The proposal does not declare FLUID part of the ODPS family, identify a separate build artifact or prove that contracts agree.
 
 ## Purpose and scope
 
