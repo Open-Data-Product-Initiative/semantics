@@ -1,0 +1,8 @@
+version: 1
+plugin_id: semantics
+settings:
+  cache:
+    ttl_seconds: 604800
+    empty_ttl_seconds: 3600
+  search:
+    rest_workers: 1

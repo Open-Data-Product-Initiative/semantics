@@ -1,0 +1,12 @@
+version: 1
+default_connection: semantics
+connections:
+  semantics:
+    platform: semantics
+    base_url: https://skosmosapi-git-skosmos.2.rahtiapp.fi
+    sparql_url: https://fuseki-skosmos.2.rahtiapp.fi/ds/sparql
+    read_only: true
+storage:
+  journal_mode: delete
+  max_cache_entries: 100000
+  max_cache_bytes: 104857600
