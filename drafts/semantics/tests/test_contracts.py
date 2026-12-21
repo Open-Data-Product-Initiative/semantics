@@ -37,6 +37,28 @@ class ContractsDraftTests(unittest.TestCase):
                 name = pointer.removeprefix('#/product/contract/').replace('~1', '/').replace('~0', '~')
                 self.assertIn(name, doc['product']['contract'])
 
+    def test_access_and_pricing_bind_distinct_contract_build_profiles(self):
+        doc = yaml.safe_load((HERE / 'examples/contract-build-profiles.yaml').read_text())
+        self.validator.validate(doc)
+        product = doc['product']
+        standard = product['contract']['default']
+        premium = product['contract']['premium']
+        self.assertNotEqual(standard['buildURL'], premium['buildURL'])
+        for name in ('default', 'premium'):
+            self.assertEqual(product['dataAccess'][name]['contract']['$ref'],
+                             f'#/product/contract/{name}')
+        plans = product['pricingPlans']['declarative']['en']
+        self.assertEqual([p['access']['$ref'] for p in plans],
+                         ['#/product/dataAccess/default', '#/product/dataAccess/premium'])
+
+    def test_build_fields_are_defined_only_in_contract_profile(self):
+        properties = self.schema['$defs']['Contract']['properties']
+        product_properties = self.schema['properties']['product']['properties']
+        for field in ('buildURL', 'hashType', 'checksum'):
+            with self.subTest(field=field):
+                self.assertIn(field, properties)
+                self.assertNotIn(field, product_properties)
+
     def test_42_profiles_require_version_migration_when_present(self):
         doc = yaml.safe_load((ROOT / 'tests/fixtures/schema-conformance/v4.2-migrated-contract.yml').read_text())
         self.assertFalse(self.validator.is_valid(doc))
@@ -71,54 +93,51 @@ class ContractsDraftTests(unittest.TestCase):
                 doc['product']['contract']['default'][key] = value
                 self.assertFalse(self.validator.is_valid(doc))
 
-    def test_product_checksum_requires_build_url_and_matching_digest_length(self):
+    def test_checksum_pair_requires_artifact_url_and_matching_digest_length(self):
         for algorithm, digits in [('SHA-256', 64), ('SHA-384', 96), ('SHA-512', 128)]:
             doc = copy.deepcopy(self.example)
-            product = doc['product']
-            product['hashType'] = algorithm
-            product['checksum'] = 'a' * digits
+            target = doc['product']['contract']['default']
+            target['hashType'] = algorithm
+            target['checksum'] = 'a' * digits
             with self.subTest(algorithm=algorithm):
                 self.validator.validate(doc)
-                product['checksum'] = 'a' * (digits - 1)
+                target['checksum'] = 'a' * (digits - 1)
                 self.assertFalse(self.validator.is_valid(doc))
-                product['checksum'] = 'g' * digits
+                target['checksum'] = 'g' * digits
                 self.assertFalse(self.validator.is_valid(doc))
         for missing in ('hashType', 'checksum', 'buildURL'):
             doc = copy.deepcopy(self.example)
-            del doc['product'][missing]
+            del doc['product']['contract']['default'][missing]
             with self.subTest(missing=missing):
                 self.assertFalse(self.validator.is_valid(doc))
         doc = copy.deepcopy(self.example)
-        doc['product']['hashType'] = 'MD5'
+        doc['product']['contract']['default']['hashType'] = 'MD5'
         self.assertFalse(self.validator.is_valid(doc))
-
-    def test_build_reference_is_independent_of_contracts(self):
         doc = copy.deepcopy(self.example)
-        doc['product'].pop('contract')
-        doc['product'].pop('dataAccess')
-        self.validator.validate(doc)  # a build can be described without a contract
-        del doc['product']['hashType']
-        del doc['product']['checksum']
+        del doc['product']['contract']['default']['hashType']
+        del doc['product']['contract']['default']['checksum']
+        self.validator.validate(doc)
+
+    def test_build_reference_is_independent_of_contract_url(self):
+        doc = copy.deepcopy(self.example)
+        profile = doc['product']['contract']['default']
+        del profile['url']
+        self.validator.validate(doc)
+        del profile['hashType']
+        del profile['checksum']
         self.validator.validate(doc)  # buildURL can be published without a digest
-        del doc['product']['buildURL']
-        self.validator.validate(doc)  # products need no build reference
+        del profile['buildURL']
+        self.validator.validate(doc)  # existing profiles need no build reference
 
     def test_build_url_must_be_a_uri(self):
         doc = copy.deepcopy(self.example)
-        doc['product']['buildURL'] = 'not a uri'
+        doc['product']['contract']['default']['buildURL'] = 'not a uri'
         self.assertFalse(self.validator.is_valid(doc))
 
-    def test_contract_url_cannot_substitute_for_product_build_url(self):
+    def test_contract_url_cannot_substitute_for_build_url_with_checksum(self):
         doc = copy.deepcopy(self.example)
-        del doc['product']['buildURL']
+        del doc['product']['contract']['default']['buildURL']
         self.assertFalse(self.validator.is_valid(doc))
-
-    def test_contract_does_not_accept_product_build_fields(self):
-        for key in ('buildURL', 'hashType', 'checksum'):
-            doc = copy.deepcopy(self.example)
-            doc['product']['contract']['default'][key] = doc['product'][key]
-            with self.subTest(key=key):
-                self.assertFalse(self.validator.is_valid(doc))
 
     def test_only_version_is_accepted(self):
         doc = copy.deepcopy(self.example)
@@ -168,27 +187,16 @@ class ContractsDraftTests(unittest.TestCase):
                 doc = copy.deepcopy(self.example)
                 doc['product'].pop('contract', None)
                 doc['product'].pop('dataAccess', None)
-                for field in ('buildURL', 'hashType', 'checksum'):
-                    doc['product'].pop(field, None)
                 doc['product'].update(yaml.safe_load(snippet)['product'])
                 self.validator.validate(doc)
 
+            self.assertIn('semantics-examples/contract-build-profiles.yaml', page)
+            self.assertTrue((staged / 'source/semantics-examples/contract-build-profiles.yaml').is_file())
             self.assertIn('semantics-examples/fluid-and-odcs.yaml', page)
             self.assertTrue((staged / 'source/semantics-examples/fluid-and-odcs.yaml').is_file())
             self.assertIn('(semantics-examples/contracts/contract-profiles.yml)', page)
             self.assertTrue((staged / 'source/semantics-examples/contracts/contract-profiles.yml').is_file())
             self.assertIn('Contract profile', (staged / 'source/includes/_dataaccess.md').read_text())
-            implementation = (staged / 'source/includes/_implementation.md').read_text()
-            self.assertIn('product.buildURL', implementation)
-            self.assertIn('  buildURL:', implementation)
-            for snippet in re.findall(r'```yaml\s*\n(.*?)```', implementation, re.DOTALL):
-                doc = copy.deepcopy(self.example)
-                doc['product'].pop('contract', None)
-                doc['product'].pop('dataAccess', None)
-                doc['product'].update(yaml.safe_load(snippet)['product'])
-                self.validator.validate(doc)
-
-            self.assertIn('  - implementation', (staged / 'source/index.html.md').read_text())
 
     def test_contract_schema_keeps_existing_profile_fields(self):
         old = self.baseline['$defs']['Contract']['properties']

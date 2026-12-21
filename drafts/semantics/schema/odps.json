@@ -248,10 +248,66 @@
                     "type": "object",
                     "$ref": "#/$defs/ProductStrategy"
                 },
+                "semantics": {
+                    "$ref": "#/$defs/Semantics"
+                }
+            }
+        }
+    },
+    "required": [
+        "schema",
+        "version",
+        "product"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+        "Contract": {
+            "type": "object",
+            "description": "A contract profile, provided by reference, URL or inline content.",
+            "properties": {
+                "$ref": {
+                    "type": "string",
+                    "format": "uri-reference",
+                    "description": "Points to the content of this individual contract profile in a local or external file."
+                },
+                "id": {
+                    "type": "string",
+                    "description": "Identifier of the contract instance."
+                },
+                "type": {
+                    "type": "string",
+                    "description": "Specification used to describe the contract.",
+                    "enum": [
+                        "ODCS",
+                        "DCS",
+                        "FLUID"
+                    ]
+                },
+                "spec": {
+                    "type": "object",
+                    "description": "Inline contract content, according to the specification named by type."
+                },
+                "scope": {
+                    "type": "string",
+                    "enum": [
+                        "data",
+                        "product"
+                    ],
+                    "description": "Primary focus of the contract in this product: data or product. An omitted scope is unspecified."
+                },
+                "version": {
+                    "type": "string",
+                    "description": "Version of the contract specification named by type, not the version of the contract instance."
+                },
+                "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "URL identifying the contract document or its entry in a contract management system."
+                },
                 "buildURL": {
                     "type": "string",
                     "format": "uri",
-                    "description": "URL of a build artifact implementing this product."
+                    "description": "URL of a build artifact associated with this contract."
                 },
                 "hashType": {
                     "type": "string",
@@ -260,17 +316,16 @@
                         "SHA-384",
                         "SHA-512"
                     ],
-                    "description": "Hash algorithm used for the product build artifact at buildURL."
+                    "description": "Hash algorithm used for the bytes of the build artifact at buildURL."
                 },
                 "checksum": {
                     "type": "string",
                     "pattern": "^[0-9a-fA-F]+$",
-                    "description": "Full hexadecimal digest of the product build artifact at buildURL."
-                },
-                "semantics": {
-                    "$ref": "#/$defs/Semantics"
+                    "description": "Full hexadecimal digest of the build artifact at buildURL."
                 }
             },
+            "minProperties": 1,
+            "additionalProperties": false,
             "dependentRequired": {
                 "hashType": [
                     "checksum",
@@ -343,61 +398,6 @@
                     }
                 }
             ]
-        }
-    },
-    "required": [
-        "schema",
-        "version",
-        "product"
-    ],
-    "additionalProperties": false,
-    "$defs": {
-        "Contract": {
-            "type": "object",
-            "description": "A contract profile, provided by reference, URL or inline content.",
-            "properties": {
-                "$ref": {
-                    "type": "string",
-                    "format": "uri-reference",
-                    "description": "Points to the content of this individual contract profile in a local or external file."
-                },
-                "id": {
-                    "type": "string",
-                    "description": "Identifier of the contract instance."
-                },
-                "type": {
-                    "type": "string",
-                    "description": "Specification used to describe the contract.",
-                    "enum": [
-                        "ODCS",
-                        "DCS",
-                        "FLUID"
-                    ]
-                },
-                "spec": {
-                    "type": "object",
-                    "description": "Inline contract content, according to the specification named by type."
-                },
-                "scope": {
-                    "type": "string",
-                    "enum": [
-                        "data",
-                        "product"
-                    ],
-                    "description": "Primary focus of the contract in this product: data or product. An omitted scope is unspecified."
-                },
-                "version": {
-                    "type": "string",
-                    "description": "Version of the contract specification named by type, not the version of the contract instance."
-                },
-                "url": {
-                    "type": "string",
-                    "format": "uri",
-                    "description": "URL identifying the contract document or its entry in a contract management system."
-                }
-            },
-            "minProperties": 1,
-            "additionalProperties": false
         },
         "ContractProfilePackageReference": {
             "type": "object",

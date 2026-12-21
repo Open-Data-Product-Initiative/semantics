@@ -1,0 +1,42 @@
+# Illustrative draft: each access profile selects a Contract profile and its build.
+schema: https://opendataproducts.org/v4.3/schema/odps.yaml
+version: "4.3"
+product:
+  details:
+    en:
+      name: Smart meter insights
+      productID: smart-meter-insights
+      visibility: private
+      status: production
+      type: dataset
+  contract:
+    default:
+      scope: product
+      type: FLUID
+      version: "0.7.7"
+      url: https://example.org/contracts/standard.fluid.yaml
+      buildURL: https://example.org/builds/standard.tgz
+    premium:
+      scope: product
+      type: FLUID
+      version: "0.7.7"
+      url: https://example.org/contracts/premium.fluid.yaml
+      buildURL: https://example.org/builds/premium.tgz
+  dataAccess:
+    default:
+      outputPortType: API
+      contract:
+        $ref: '#/product/contract/default'
+    premium:
+      outputPortType: API
+      contract:
+        $ref: '#/product/contract/premium'
+  pricingPlans:
+    declarative:
+      en:
+        - name: Standard
+          access:
+            $ref: '#/product/dataAccess/default'
+        - name: Premium
+          access:
+            $ref: '#/product/dataAccess/premium'
