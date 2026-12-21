@@ -242,26 +242,30 @@ $defs:
         type: string
         format: uri
         description: URL identifying the contract document or its entry in a contract management system.
+      buildURL:
+        type: string
+        format: uri
+        description: URL of a build artifact associated with this contract.
       hashType:
         type: string
         enum:
         - SHA-256
         - SHA-384
         - SHA-512
-        description: Hash algorithm used for the bytes of the contract artifact at url.
+        description: Hash algorithm used for the bytes of the build artifact at buildURL.
       checksum:
         type: string
         pattern: ^[0-9a-fA-F]+$
-        description: Full hexadecimal digest of the contract artifact at url.
+        description: Full hexadecimal digest of the build artifact at buildURL.
     minProperties: 1
     additionalProperties: false
     dependentRequired:
       hashType:
       - checksum
-      - url
+      - buildURL
       checksum:
       - hashType
-      - url
+      - buildURL
     allOf:
     - if:
         properties:

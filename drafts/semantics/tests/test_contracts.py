@@ -83,7 +83,7 @@ class ContractsDraftTests(unittest.TestCase):
                 self.assertFalse(self.validator.is_valid(doc))
                 target['checksum'] = 'g' * digits
                 self.assertFalse(self.validator.is_valid(doc))
-        for missing in ('hashType', 'checksum', 'url'):
+        for missing in ('hashType', 'checksum', 'buildURL'):
             doc = copy.deepcopy(self.example)
             del doc['product']['contract']['default'][missing]
             with self.subTest(missing=missing):
@@ -95,6 +95,27 @@ class ContractsDraftTests(unittest.TestCase):
         del doc['product']['contract']['default']['hashType']
         del doc['product']['contract']['default']['checksum']
         self.validator.validate(doc)
+
+    def test_build_reference_is_independent_of_contract_url(self):
+        doc = copy.deepcopy(self.example)
+        profile = doc['product']['contract']['default']
+        del profile['url']
+        self.validator.validate(doc)
+        del profile['hashType']
+        del profile['checksum']
+        self.validator.validate(doc)  # buildURL can be published without a digest
+        del profile['buildURL']
+        self.validator.validate(doc)  # existing profiles need no build reference
+
+    def test_build_url_must_be_a_uri(self):
+        doc = copy.deepcopy(self.example)
+        doc['product']['contract']['default']['buildURL'] = 'not a uri'
+        self.assertFalse(self.validator.is_valid(doc))
+
+    def test_contract_url_cannot_substitute_for_build_url_with_checksum(self):
+        doc = copy.deepcopy(self.example)
+        del doc['product']['contract']['default']['buildURL']
+        self.assertFalse(self.validator.is_valid(doc))
 
     def test_only_version_is_accepted(self):
         doc = copy.deepcopy(self.example)
@@ -137,6 +158,7 @@ class ContractsDraftTests(unittest.TestCase):
             self.assertIn('type: ODCS', page)
             self.assertIn('type: FLUID', page)
             self.assertIn('contract-profiles.yaml', page)
+            self.assertIn('buildURL: https://example.org/builds/nested-events.tgz', page)
             self.assertIn('hashType: SHA-256', page)
             self.assertIn("#/product/contract/ordersData", page)
             for snippet in re.findall(r'```yaml\s*\n(.*?)```', page, re.DOTALL):
