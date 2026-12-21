@@ -71,51 +71,54 @@ class ContractsDraftTests(unittest.TestCase):
                 doc['product']['contract']['default'][key] = value
                 self.assertFalse(self.validator.is_valid(doc))
 
-    def test_checksum_pair_requires_artifact_url_and_matching_digest_length(self):
+    def test_product_checksum_requires_build_url_and_matching_digest_length(self):
         for algorithm, digits in [('SHA-256', 64), ('SHA-384', 96), ('SHA-512', 128)]:
             doc = copy.deepcopy(self.example)
-            target = doc['product']['contract']['default']
-            target['hashType'] = algorithm
-            target['checksum'] = 'a' * digits
+            product = doc['product']
+            product['hashType'] = algorithm
+            product['checksum'] = 'a' * digits
             with self.subTest(algorithm=algorithm):
                 self.validator.validate(doc)
-                target['checksum'] = 'a' * (digits - 1)
+                product['checksum'] = 'a' * (digits - 1)
                 self.assertFalse(self.validator.is_valid(doc))
-                target['checksum'] = 'g' * digits
+                product['checksum'] = 'g' * digits
                 self.assertFalse(self.validator.is_valid(doc))
         for missing in ('hashType', 'checksum', 'buildURL'):
             doc = copy.deepcopy(self.example)
-            del doc['product']['contract']['default'][missing]
+            del doc['product'][missing]
             with self.subTest(missing=missing):
                 self.assertFalse(self.validator.is_valid(doc))
         doc = copy.deepcopy(self.example)
-        doc['product']['contract']['default']['hashType'] = 'MD5'
+        doc['product']['hashType'] = 'MD5'
         self.assertFalse(self.validator.is_valid(doc))
-        doc = copy.deepcopy(self.example)
-        del doc['product']['contract']['default']['hashType']
-        del doc['product']['contract']['default']['checksum']
-        self.validator.validate(doc)
 
-    def test_build_reference_is_independent_of_contract_url(self):
+    def test_build_reference_is_independent_of_contracts(self):
         doc = copy.deepcopy(self.example)
-        profile = doc['product']['contract']['default']
-        del profile['url']
-        self.validator.validate(doc)
-        del profile['hashType']
-        del profile['checksum']
+        doc['product'].pop('contract')
+        doc['product'].pop('dataAccess')
+        self.validator.validate(doc)  # a build can be described without a contract
+        del doc['product']['hashType']
+        del doc['product']['checksum']
         self.validator.validate(doc)  # buildURL can be published without a digest
-        del profile['buildURL']
-        self.validator.validate(doc)  # existing profiles need no build reference
+        del doc['product']['buildURL']
+        self.validator.validate(doc)  # products need no build reference
 
     def test_build_url_must_be_a_uri(self):
         doc = copy.deepcopy(self.example)
-        doc['product']['contract']['default']['buildURL'] = 'not a uri'
+        doc['product']['buildURL'] = 'not a uri'
         self.assertFalse(self.validator.is_valid(doc))
 
-    def test_contract_url_cannot_substitute_for_build_url_with_checksum(self):
+    def test_contract_url_cannot_substitute_for_product_build_url(self):
         doc = copy.deepcopy(self.example)
-        del doc['product']['contract']['default']['buildURL']
+        del doc['product']['buildURL']
         self.assertFalse(self.validator.is_valid(doc))
+
+    def test_contract_does_not_accept_product_build_fields(self):
+        for key in ('buildURL', 'hashType', 'checksum'):
+            doc = copy.deepcopy(self.example)
+            doc['product']['contract']['default'][key] = doc['product'][key]
+            with self.subTest(key=key):
+                self.assertFalse(self.validator.is_valid(doc))
 
     def test_only_version_is_accepted(self):
         doc = copy.deepcopy(self.example)
@@ -165,6 +168,8 @@ class ContractsDraftTests(unittest.TestCase):
                 doc = copy.deepcopy(self.example)
                 doc['product'].pop('contract', None)
                 doc['product'].pop('dataAccess', None)
+                for field in ('buildURL', 'hashType', 'checksum'):
+                    doc['product'].pop(field, None)
                 doc['product'].update(yaml.safe_load(snippet)['product'])
                 self.validator.validate(doc)
 
@@ -173,6 +178,17 @@ class ContractsDraftTests(unittest.TestCase):
             self.assertIn('(semantics-examples/contracts/contract-profiles.yml)', page)
             self.assertTrue((staged / 'source/semantics-examples/contracts/contract-profiles.yml').is_file())
             self.assertIn('Contract profile', (staged / 'source/includes/_dataaccess.md').read_text())
+            implementation = (staged / 'source/includes/_implementation.md').read_text()
+            self.assertIn('product.buildURL', implementation)
+            self.assertIn('  buildURL:', implementation)
+            for snippet in re.findall(r'```yaml\s*\n(.*?)```', implementation, re.DOTALL):
+                doc = copy.deepcopy(self.example)
+                doc['product'].pop('contract', None)
+                doc['product'].pop('dataAccess', None)
+                doc['product'].update(yaml.safe_load(snippet)['product'])
+                self.validator.validate(doc)
+
+            self.assertIn('  - implementation', (staged / 'source/index.html.md').read_text())
 
     def test_contract_schema_keeps_existing_profile_fields(self):
         old = self.baseline['$defs']['Contract']['properties']

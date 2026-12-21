@@ -38,12 +38,13 @@ contract['properties'].pop('contractVersion')
 contract['properties'].pop('contractURL')
 contract['properties']['url'] = {'type': 'string', 'format': 'uri', 'description': 'URL identifying the contract document or its entry in a contract management system.'}
 contract['properties']['spec']['description'] = 'Inline contract content, according to the specification named by type.'
-# Optional build reference and integrity metadata identify a build artifact.
-contract['properties']['buildURL'] = {'type': 'string', 'format': 'uri', 'description': 'URL of a build artifact associated with this contract.'}
-contract['properties']['hashType'] = {'type': 'string', 'enum': ['SHA-256', 'SHA-384', 'SHA-512'], 'description': 'Hash algorithm used for the bytes of the build artifact at buildURL.'}
-contract['properties']['checksum'] = {'type': 'string', 'pattern': '^[0-9a-fA-F]+$', 'description': 'Full hexadecimal digest of the build artifact at buildURL.'}
-contract['dependentRequired'] = {'hashType': ['checksum', 'buildURL'], 'checksum': ['hashType', 'buildURL']}
-contract['allOf'] = [
+# Product-level implementation reference, independent of Contract profiles.
+product = base['properties']['product']
+product['properties']['buildURL'] = {'type': 'string', 'format': 'uri', 'description': 'URL of a build artifact implementing this product.'}
+product['properties']['hashType'] = {'type': 'string', 'enum': ['SHA-256', 'SHA-384', 'SHA-512'], 'description': 'Hash algorithm used for the product build artifact at buildURL.'}
+product['properties']['checksum'] = {'type': 'string', 'pattern': '^[0-9a-fA-F]+$', 'description': 'Full hexadecimal digest of the product build artifact at buildURL.'}
+product['dependentRequired'] = {'hashType': ['checksum', 'buildURL'], 'checksum': ['hashType', 'buildURL']}
+product['allOf'] = [
     {'if': {'properties': {'hashType': {'const': algorithm}}, 'required': ['hashType']},
      'then': {'properties': {'checksum': {'minLength': length, 'maxLength': length}}}}
     for algorithm, length in [('SHA-256', 64), ('SHA-384', 96), ('SHA-512', 128)]

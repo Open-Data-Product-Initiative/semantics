@@ -9,6 +9,10 @@ product:
       visibility: private
       status: production
       type: dataset
+  buildURL: https://example.org/builds/nested-events.tgz
+  # Synthetic illustration only; not a digest of the placeholder build URL.
+  hashType: SHA-256
+  checksum: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
   contract:
     default:
       id: commerce.nested-events
@@ -16,10 +20,6 @@ product:
       type: FLUID
       version: "0.7.7"
       url: https://example.org/contracts/nested-events.fluid.yaml
-      buildURL: https://example.org/builds/nested-events.tgz
-      # Synthetic illustration only; not a digest of the placeholder build URL.
-      hashType: SHA-256
-      checksum: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
     ordersData:
       id: commerce.nested-events.orders
       scope: data
