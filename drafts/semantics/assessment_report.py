@@ -129,6 +129,9 @@ def check(report):
             if phase['status'] == 'complete' and field_result['status'] in ('partial', 'failed'):
                 errors.append(phase_id + ': complete phase contains an incomplete field result')
             outcome = field_result.get('outcome', {})
+            related = field_result.get('relatedCandidateUri')
+            if related is not None and related not in field_result.get('candidateUris', []):
+                errors.append(phase_id + ': related candidate is not listed in the phase candidates: ' + path)
             if ('conceptUri' in outcome and 'candidateUris' in field_result
                     and outcome['conceptUri'] not in field_result['candidateUris']):
                 errors.append(phase_id + ': outcome concept is not among the recorded phase candidates')

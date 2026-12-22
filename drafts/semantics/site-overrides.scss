@@ -1,0 +1,17 @@
+// Reduce excess vertical space in the 4.3 development specification.
+.content {
+  h2 {
+    margin-top: 1.5em;
+    margin-bottom: 0.6em;
+    padding-top: 0.4em;
+    padding-bottom: 0.4em;
+  }
+
+  h1 + h2, h1 + div + h2 {
+    margin-top: 0;
+  }
+
+  h3, h4, h5, h6 {
+    margin-top: 1.5em;
+  }
+}
