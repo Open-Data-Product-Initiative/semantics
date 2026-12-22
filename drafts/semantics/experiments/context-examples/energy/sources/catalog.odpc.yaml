@@ -1,0 +1,49 @@
+schema: https://opendataproducts.org/odpc-v1.0/schema/odpc.yaml
+version: '1.0'
+kind: Catalog
+catalog:
+  metadata:
+    id: CAT-ENERGY
+    name:
+      en: Site electricity observations catalog
+    description:
+      en: Hypothetical benchmark catalog.
+  useCases:
+  - id: UC-ENERGY-MONITOR
+    name:
+      en: Monitor site energy flows
+    description:
+      en: An energy analyst reviews the recorded electricity consumption and generation
+        to understand site energy flows over time. Observations are not by themselves
+        evidence of savings or an energy forecast.
+    status: draft
+  - id: UC-ELECTRICAL-REVIEW
+    name:
+      en: Review electrical readings
+    description:
+      en: An electrical data steward reviews power, voltage and current readings to
+        interpret meter data. The field current refers to electric current, not a
+        water current or the current time. Units and operational thresholds require
+        source confirmation.
+    status: draft
+  productReferences:
+  - id: PR-ENERGY
+    productID: synthetic-site-electricity
+    productVersion: '4.3'
+    name:
+      en: Site electricity observations
+    description:
+      en: Synthetic site electricity-meter observations for comparing semantic annotation.
+        Each record contains measurements of electrical energy consumed and generated
+        at a site, instantaneous electrical power, electrical potential difference
+        (voltage), electric current and the measurement time. The payload does not
+        establish units, sampling intervals, meter topology or whether any particular
+        operational threshold applies.
+    status: draft
+    visibility: internal
+    type: dataset
+    productModel:
+      standard: ODPS
+      version: '4.3'
+      format: yaml
+      $ref: ./product.odps.yaml

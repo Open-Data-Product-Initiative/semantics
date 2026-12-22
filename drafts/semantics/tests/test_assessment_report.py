@@ -38,6 +38,24 @@ class AssessmentReportTests(unittest.TestCase):
         report['profileSchema'] = 'https://example.invalid/unavailable-schema.json'
         self.assertEqual(module.check(report), [])
 
+    def test_related_candidate_suitability_is_traced_and_must_be_a_phase_candidate(self):
+        report = copy.deepcopy(self.report)
+        phase = next(p for p in report['process']['phases'] if p['id'] == 'assessment')
+        result = phase['fieldResults'][0]
+        result['suitability'] = 'related_but_unsuitable'
+        result['semanticRelation'] = 'candidate_narrower'
+        result['relatedCandidateUri'] = result['candidateUris'][0]
+        result['outcome'] = {'status': 'unresolved'}
+        self.assertEqual(module.check(report), [])
+        result['outcome'] = {'status': 'proposed', 'conceptUri': result['candidateUris'][0]}
+        self.assertTrue(module.check(report))
+        result['outcome'] = {'status': 'unresolved'}
+        result['relatedCandidateUri'] = 'https://example.org/concepts/not-present'
+        self.assertTrue(any('related candidate is not listed' in error for error in module.check(report)))
+        result['relatedCandidateUri'] = result['candidateUris'][0]
+        result['suitability'] = 'suitable'
+        self.assertTrue(module.check(report))
+
     def test_failure_not_counted_as_zero_or_success(self):
         report = copy.deepcopy(self.report)
         report['fields'][2]['search'] = {'status': 'failed'}

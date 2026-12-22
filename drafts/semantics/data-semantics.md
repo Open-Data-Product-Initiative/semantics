@@ -74,6 +74,14 @@ The illustrative report records an original exact search, LLM term suggestion, a
 
 When a report declares this profile, its `process`, `fields` and `metrics` MUST conform to the profile schema and the arithmetic below. A field with a partial, failed or unperformed search is not a zero-candidate success. A candidate or proposal is not an accepted mapping. Semantic confidence is not a lexical similarity score; a model estimate is not a calibrated probability without separate supporting evidence. Include calibration method and reference-set identifiers when claiming calibration; the existence of identifiers alone does not establish that calibration is valid.
 
+An assessment phase MAY record `suitability` as `suitable`,
+`related_but_unsuitable`, `no_suitable_candidate`, or `uncertain`, and
+`semanticRelation` as `equivalent`, `candidate_narrower`, `candidate_broader`,
+`different`, or `unknown`. A `relatedCandidateUri` identifies a candidate used
+as review evidence; it MUST appear in that phase field result's `candidateUris`
+and does not itself select or accept a mapping. A model's classification and
+confidence are not proof that the relationship or mapping is correct.
+
 ### Field coverage method v1
 
 This proposed ODPS-specific method is identified in the development report as `odps-field-coverage-v1-draft`. It is a draft-defined method, not an existing external standard, and no permanent public method identifier has been assigned. A report using it MUST expose the numerator, denominator and integer result for each applicable metric. Count unique field paths within the declared scope. Calculate `floor((200 × numerator + denominator) / (2 × denominator))` for a nonzero denominator, which rounds to the nearest percentage with exact halves rounded upward. Omit a metric whose denominator is zero; do not report it as zero.
