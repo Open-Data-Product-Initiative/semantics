@@ -4,13 +4,11 @@
 
 The optional `product.contract` section identifies contracts associated with a data product. A contract may focus on the data offered for consumption or on the product more broadly. FLUID describes a product using a contract that can include exposed data, builds, orchestration and governance; ODCS and DCS are existing supported data contract types. A product MAY identify contracts of different types and scopes.
 
-`scope` describes a contract's **primary focus in this product**, not an exclusive boundary. A product-focused contract may include data rules. A data-focused contract may include information beyond the data schema. Scope does not determine legal effect, ownership, priority or the contract specification; those remain separate decisions.
-
 ## Contract profiles
 
-`product.contract` remains an optional collection of named contract profiles or a reference to an external profile package. An inline collection MUST contain `default`; additional profiles MAY use publisher-defined names. The required `default` identifies the default profile; it does not, by itself, make that contract override the other profiles or state that it governs every interface. `default` MAY have either scope or an unspecified scope.
+`product.contract` is an optional collection of named contract profiles or a reference to an external profile package. An inline collection MUST contain `default`; additional profiles MAY use publisher-defined names. `default` does not override other profiles or automatically govern every interface.
 
-> Example: FLUID and ODCS contracts, with an optional build reference, checksum and Data Access binding. The digest is illustrative and does not describe the placeholder build URL.
+> Example excerpt: FLUID and ODCS contracts, with an optional build reference, checksum and Data Access binding. The digest is illustrative and does not describe the placeholder build URL.
 
 ```yaml
 product:
@@ -43,8 +41,8 @@ Named Contract profiles can also be referenced from other parts of the data prod
 
 | <div style="width:150px">Element name</div> | Type | Options | Description |
 |---|---|---|---|
-| **contract** | element | - | OPTIONAL collection of named Contract objects, or a `$ref` to an external profile package. An inline collection MUST include `default`. Each named Contract object permits only the properties listed below; `type` and `scope` are optional. |
-| **scope** | attribute | data, product | OPTIONAL publisher-declared primary focus. Omission means unspecified, not `data`; a consumer MUST NOT infer scope from `type` or profile name. For mixed concerns, choose the primary focus or omit `scope`; either value may include the other concern. Schema validation does not verify the assertion. |
+| **contract** | element | - | OPTIONAL collection of named Contract objects, or a reference to a complete profile package, for example `contract: {$ref: './contract-profiles.yaml'}`. An inline collection MUST include `default`. Each Contract object MUST contain at least one of the properties below and permits no others. |
+| **scope** | attribute | data, product | OPTIONAL publisher-declared primary focus. Omission means unspecified; a consumer MUST NOT infer scope from `type` or profile name. Either scope may include the other concern. Schema validation does not verify the assertion. |
 | **type** | attribute | [ODCS](https://bitol-io.github.io/open-data-contract-standard/), [DCS](https://github.com/datacontract/datacontract-specification), [FLUID](https://open-data-protocol.github.io/fluid/) | OPTIONAL contract specification. Type and scope are independent; none of these types implies a scope. |
 | **id** | attribute | string | OPTIONAL identifier of the contract instance. Its identifier and uniqueness conventions are defined by its publisher or contract specification. |
 | **version** | attribute | string | OPTIONAL version of the specification identified by `type`, not the product version or the contract instance revision. Quote version strings in YAML. |
@@ -53,4 +51,4 @@ Named Contract profiles can also be referenced from other parts of the data prod
 | **buildURL** | URL | valid URL | OPTIONAL URL for a build artifact associated with the contract. It MAY be supplied without a checksum and MAY be the same as `url`. If a checksum is supplied, it MUST resolve to the specific downloadable artifact. |
 | **hashType** | attribute | SHA-256, SHA-384, SHA-512 | OPTIONAL digest algorithm. If present, `checksum` and `buildURL` are REQUIRED. |
 | **checksum** | attribute | hexadecimal string | OPTIONAL full hexadecimal digest of the build artifact at `buildURL`: 64, 96 or 128 characters for SHA-256, SHA-384 or SHA-512 respectively. Uppercase and lowercase are equivalent. If present, `hashType` and `buildURL` are REQUIRED. Hash the exact downloaded artifact bytes after HTTP content decoding and before parsing or unpacking; no content normalization is performed. |
-| **$ref** | URI-reference | - | OPTIONAL reference to an individual ODPS Contract profile. It is not automatically a reference to an arbitrary raw FLUID or ODCS document. |
+| **$ref** | URI-reference | - | OPTIONAL reference to an individual ODPS Contract profile, for example `default: {$ref: './contract-profile.yaml'}`; use `url` for a raw contract document. Relative references resolve against the document containing them. Other properties in the referencing profile override properties of the same name in the referenced profile; object values are replaced, not merged. Validate the resulting profile after resolution. |
