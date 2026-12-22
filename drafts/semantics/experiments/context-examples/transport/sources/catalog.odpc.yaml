@@ -1,0 +1,47 @@
+schema: https://opendataproducts.org/odpc-v1.0/schema/odpc.yaml
+version: '1.0'
+kind: Catalog
+catalog:
+  metadata:
+    id: CAT-TRANSPORT
+    name:
+      en: Vehicle movement and fuel observations catalog
+    description:
+      en: Hypothetical benchmark catalog.
+  useCases:
+  - id: UC-FLEET-MONITOR
+    name:
+      en: Monitor vehicle movement
+    description:
+      en: A fleet analyst reviews vehicle speed, distance travelled and geographical
+        coordinates to understand movement. The records do not by themselves prove
+        a planned route or its completion.
+    status: draft
+  - id: UC-FUEL-REVIEW
+    name:
+      en: Review vehicle fuel observations
+    description:
+      en: A fleet data steward reviews fuel consumption alongside vehicle type and
+        distance. Consumption is a vehicle-related fuel measure; whether it is a rate,
+        total or efficiency measure is not established by the payload.
+    status: draft
+  productReferences:
+  - id: PR-TRANSPORT
+    productID: synthetic-vehicle-telemetry
+    productVersion: '4.3'
+    name:
+      en: Vehicle movement and fuel observations
+    description:
+      en: Synthetic vehicle telemetry for comparing semantic annotation. Each record
+        describes a vehicle type, vehicle speed, distance travelled, geographical
+        latitude and longitude, and fuel consumption. The payload alone does not establish
+        measurement units, the distance or time period used for the fuel consumption
+        figure, location precision or whether the vehicle is currently in service.
+    status: draft
+    visibility: internal
+    type: dataset
+    productModel:
+      standard: ODPS
+      version: '4.3'
+      format: yaml
+      $ref: ./product.odps.yaml

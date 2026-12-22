@@ -1,0 +1,19 @@
+schema: https://opendataproducts.org/semantics/schema/odps.yaml
+version: '4.3'
+product:
+  details:
+    en:
+      name: Site electricity observations
+      productID: synthetic-site-electricity
+      visibility: internal
+      status: draft
+      type: dataset
+      description: Synthetic site electricity-meter observations for comparing semantic
+        annotation. Each record contains measurements of electrical energy consumed
+        and generated at a site, instantaneous electrical power, electrical potential
+        difference (voltage), electric current and the measurement time. The payload
+        does not establish units, sampling intervals, meter topology or whether any
+        particular operational threshold applies.
+      valueProposition: Support interpretation of site energy measurements for monitoring
+        energy use and local generation while retaining uncertainty about units and
+        measurement conventions.

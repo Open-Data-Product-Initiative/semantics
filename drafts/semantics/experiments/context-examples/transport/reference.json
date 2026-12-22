@@ -1,0 +1,15 @@
+{
+  "reference_version": "0.1-draft",
+  "review_status": "synthetic_definitions_not_independently_reviewed",
+  "case": {
+    "source": "Synthetic vehicle telemetry record; these definitions specify the intended meanings.",
+    "fields": {
+      "/vehicle_speed": "Speed at which the vehicle travels.",
+      "/distance_travelled": "Distance travelled by the vehicle.",
+      "/latitude": "Geographical latitude of the vehicle position.",
+      "/longitude": "Geographical longitude of the vehicle position.",
+      "/fuel_consumption": "Fuel consumption by the vehicle.",
+      "/vehicle_type": "Category of vehicle, such as a bus."
+    }
+  }
+}

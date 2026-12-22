@@ -1,0 +1,18 @@
+schema: https://opendataproducts.org/semantics/schema/odps.yaml
+version: '4.3'
+product:
+  details:
+    en:
+      name: Vehicle movement and fuel observations
+      productID: synthetic-vehicle-telemetry
+      visibility: internal
+      status: draft
+      type: dataset
+      description: Synthetic vehicle telemetry for comparing semantic annotation.
+        Each record describes a vehicle type, vehicle speed, distance travelled, geographical
+        latitude and longitude, and fuel consumption. The payload alone does not establish
+        measurement units, the distance or time period used for the fuel consumption
+        figure, location precision or whether the vehicle is currently in service.
+      valueProposition: Support interpretation of vehicle movement and fuel observations
+        for fleet monitoring while preserving uncertainty about units and measurement
+        conventions.

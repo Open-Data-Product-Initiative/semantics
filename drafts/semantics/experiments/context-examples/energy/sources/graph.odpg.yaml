@@ -1,0 +1,30 @@
+schema: https://opendataproducts.org/odpg-v1.0/schema/odpg.yaml
+version: '1.0'
+kind: Graph
+graph:
+  metadata:
+    id: GRAPH-ENERGY
+    name:
+      en: Site electricity observations context graph
+    description:
+      en: Hypothetical links for semantic annotation testing, not observed operational
+        lineage.
+  nodes:
+  - id: PR-ENERGY
+    type: DataProduct
+    $ref: ./catalog.odpc.yaml#/catalog/productReferences/0
+  - id: UC-ENERGY-MONITOR
+    type: UseCase
+    $ref: ./catalog.odpc.yaml#/catalog/useCases/0
+  - id: UC-ELECTRICAL-REVIEW
+    type: UseCase
+    $ref: ./catalog.odpc.yaml#/catalog/useCases/1
+  edges:
+  - from: UC-ENERGY-MONITOR
+    to: PR-ENERGY
+    type: uses
+    confidence: high
+  - from: UC-ELECTRICAL-REVIEW
+    to: PR-ENERGY
+    type: uses
+    confidence: high
