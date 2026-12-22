@@ -185,7 +185,7 @@ class ContractsDraftTests(unittest.TestCase):
             self.assertNotIn('ODPS 4.1 to 4.2 migration guide', index)
             self.assertIn('FLUID', page)
             self.assertIn('scope', page)
-            self.assertEqual(page.count('```yaml'), 1)
+            self.assertEqual(page.count('```yaml'), 2)
             self.assertIn('type: ODCS', page)
             self.assertIn('type: FLUID', page)
             self.assertIn('external profile package', page)
@@ -193,11 +193,12 @@ class ContractsDraftTests(unittest.TestCase):
             self.assertIn('hashType: SHA-256', page)
             self.assertIn("#/product/contract/ordersData", page)
             for snippet in re.findall(r'```yaml\s*\n(.*?)```', page, re.DOTALL):
-                doc = copy.deepcopy(self.example)
-                doc['product'].pop('contract', None)
-                doc['product'].pop('dataAccess', None)
-                doc['product'].update(yaml.safe_load(snippet)['product'])
-                self.validator.validate(doc)
+                for excerpt in yaml.safe_load_all(snippet):
+                    doc = copy.deepcopy(self.example)
+                    doc['product'].pop('contract', None)
+                    doc['product'].pop('dataAccess', None)
+                    doc['product'].update(excerpt['product'])
+                    self.validator.validate(doc)
 
             self.assertTrue((staged / 'source/semantics-examples/contract-build-profiles.yaml').is_file())
             self.assertTrue((staged / 'source/semantics-examples/fluid-and-odcs.yaml').is_file())

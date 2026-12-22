@@ -35,6 +35,22 @@ product:
         $ref: '#/product/contract/ordersData'
 ```
 
+> Example excerpt: reference one profile or the complete collection in a separate file.
+
+```yaml
+# One external profile
+product:
+  contract:
+    default:
+      $ref: ./contracts/default-profile.yaml
+
+---
+# Complete external collection, including default
+product:
+  contract:
+    $ref: ./contracts/profiles.yaml
+```
+
 An individual Contract profile can reference an external ODPS Contract profile, use a URL to identify its contract, or embed contract content under `spec`. A reference at the collection level instead identifies a complete package of named profiles that includes `default`.
 
 Named Contract profiles can also be referenced from other parts of the data product specification. For example, a Data Access profile can use `$ref` to identify the Contract profile associated with that interface.
